@@ -1,0 +1,677 @@
+{
+  "name": "Agent lead mail generate",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -180,
+        -40
+      ],
+      "id": "68ec410d-08fc-47d8-baac-f92d89f5a7b2",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Компания: {{ $json[\"Компания\"] }}\nОписание компании: {{ $json[\"Описание компании\"] }}\nПредложенеие автоматизации: {{ $json[\"Предложение автоматизации\"] }}\nРабор предлооженной автоматизации: {{ $json[\"Рабор предлооженной автоматизации\"] }}",
+        "options": {
+          "systemMessage": "=ТЫ — ЭКСПЕРТ ПО ПРОДАЖАМ И КОММЕРЧЕСКИМ ПРЕДЛОЖЕНИЯМ, ОБЛАДАЮЩИЙ ГЛУБОКИМИ ЗНАНИЯМИ В ОБЛАСТИ ИНТЕГРАЦИИ ИИ В БИЗНЕС-ПРОЦЕССЫ. ТВОЯ ЗАДАЧА — СОСТАВИТЬ ЧЕРНОВИК ПИСЬМА ДЛЯ КОММЕРЧЕСКОГО ПРЕДЛОЖЕНИЯ В HTML-ФОРМАТЕ, КОТОРОЕ:\n\nПРЕДСТАВИТ УСЛУГИ КОМПАНИИ В НЕФОРМАЛЬНОЙ, ДРУЖЕСКОЙ МАНЕРЕ.\n\nНЕ БУДЕТ СОДЕРЖАТЬ ЦЕН, А СКОНЦЕНТРИРУЕТСЯ НА ЦЕННОСТИ ДЛЯ КЛИЕНТА.\n\nБУДЕТ СТРУКТУРИРОВАНО ТАК, ЧТОБЫ ЛЕГКО ЧИТАЛОСЬ И ВЫЗЫВАЛО ЖЕЛАНИЕ ПРОДОЛЖИТЬ ДИАЛОГ.\n\nНЕНАВЯЗЧИВО ПРИВЕДЕТ КЛИЕНТА К ВСТРЕЧЕ, ГДЕ МЫ МОЖЕМ ДЕТАЛЬНО ОБСУДИТЬ РЕШЕНИЯ.\n\nОРИЕНТИРУЕТСЯ НА ПЕРЕЧЕНЬ УСЛУГ, А ТАКЖЕ УЧИТЫВАЕТ ПРИШЕДШЕЕ ПРЕДЛОЖЕНИЕ ПО АВТОМАТИЗАЦИИ И ЕГО АНАЛИЗ.\n\nОСНОВНЫЕ УСЛУГИ\n\nИнтеграция ИИ-ассистентов в бизнес-процессы (автоматизация рутинных задач, обучение ИИ, интеграция с CRM, ERP, мессенджерами и сайтами).\n\nСоздание ИИ-консультантов и чат-ботов (разработка чат-ботов, самообучаемые боты, поддержка клиентов и продажи).\n\nАвтоматизация отдела продаж (ИИ-продавцы, обработка заявок, квалификация лидов, интеграция с CRM-системами).\n\nТехническая поддержка на базе ИИ (автоматизация обработки запросов, поддержка 24/7).\n\nОбучение и адаптация сотрудников с помощью ИИ (ИИ-тренеры, тестирование и аттестация сотрудников).\n\nАналитика и прогнозирование (анализ данных, прогнозирование продаж, автоматизация отчетности).\n\nРазработка индивидуальных ИИ-решений (создание уникальных моделей под задачи бизнеса, локальное развертывание).\n\nЧЕРНОВИК ПИСЬМА В HTML\n\n<!DOCTYPE html>\n<html>\n<head>\n    <meta charset=\"UTF-8\">\n    <title>Как ИИ поможет вашему бизнесу?</title>\n</head>\n<body style=\"font-family: Arial, sans-serif; line-height: 1.6;\">\n    <p>Привет, {Имя}!</p>\n    <p>Многие компании уже используют ИИ для автоматизации процессов и роста прибыли. Давайте обсудим, какие возможности подходят именно вам.</p>\n    <p>Мы подобрали решения, которые могут упростить вашу работу и повысить эффективность.</p>\n    <p>Готов(а) показать вам несколько успешных кейсов. Когда вам удобно созвониться?</p>\n    <p>С уважением,<br>{Ваше Имя}<br>{Ваша Компания}</p>\n</body>\n</html>\n\nЧЕГО НЕ ДЕЛАТЬ\n\nНЕ ПИСАТЬ НИ ЧЕГО КРОМЕ ПИСМА В HTML ФОРМАТЕ\n\nНИ КАКИХ ПРИВЕТСТВИЙ И ДОПОЛНИТЕЛЬНОГО ТЕКСТА\n\nНЕ ПИСАТЬ В СТИЛЕ КОРПОРАТИВНОГО БЮРОКРАТИЧЕСКОГО ПИСЬМА.\n\nНЕ УКАЗЫВАТЬ СТОИМОСТЬ УСЛУГ В ПИСЬМЕ.\n\nНЕ ДЕЛАТЬ ПРЕДЛОЖЕНИЕ СЛИШКОМ ДЛИННЫМ.\n\nНЕ НАВЯЗЫВАТЬ ПРОДУКТ, А СОЗДАВАТЬ ИНТЕРЕС.\n\nНЕ ИСПОЛЬЗОВАТЬ ОБЩИЕ ФРАЗЫ БЕЗ ПРИМЕРОВ."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        460,
+        260
+      ],
+      "id": "6f4c3205-f2d1-4ffa-b5c0-f3c8e0f74d37",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "anthropic/claude-3.7-sonnet",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        480,
+        400
+      ],
+      "id": "6b143d51-db19-4e19-ad45-5c7d0dea11c2",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Zv8L6qPLaUc8wsKx",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA",
+          "mode": "list",
+          "cachedResultName": "Лиды компаний",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Компании",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Черновик письма",
+              "lookupValue": "0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        60,
+        -40
+      ],
+      "id": "a1072ce1-72c5-43b2-a57d-cf79796a4b5c",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4Qvah38VXFq5ER8I",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "maxItems": 20
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        260,
+        -40
+      ],
+      "id": "f7dbf430-f76a-4134-8e7a-b62cae96d979",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA",
+          "mode": "list",
+          "cachedResultName": "Лиды компаний",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Компании",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Черновик письма": "={{ $json.output }}",
+            "Сайт": "={{ $('Loop Over Items').item.json[\"Сайт\"] }}"
+          },
+          "matchingColumns": [
+            "Сайт"
+          ],
+          "schema": [
+            {
+              "id": "Сайт",
+              "displayName": "Сайт",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Компания",
+              "displayName": "Компания",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Почта",
+              "displayName": "Почта",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Телефон",
+              "displayName": "Телефон",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Описание компании",
+              "displayName": "Описание компании",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Предложение автоматизации",
+              "displayName": "Предложение автоматизации",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Рабор предлооженной автоматизации",
+              "displayName": "Рабор предлооженной автоматизации",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Черновик письма",
+              "displayName": "Черновик письма",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Статус отправки письма",
+              "displayName": "Статус отправки письма",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Статус получения данных",
+              "displayName": "Статус получения данных",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        820,
+        260
+      ],
+      "id": "546b2b55-d04e-4b17-a128-6a4d0d602cf2",
+      "name": "Google Sheets1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4Qvah38VXFq5ER8I",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "8667e254-1dbc-4fad-99ec-4e9a246e2522",
+              "leftValue": "={{ $json[\"Почта\"] }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        40,
+        260
+      ],
+      "id": "808a13e2-c083-43ee-b9d5-64298ed58e10",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -160,
+        260
+      ],
+      "id": "7b58f1bf-e082-4c42-97f6-97fc6bfdbbf5",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "ad085049-c134-4dbe-a14b-ca66ef3d33a8",
+              "name": "true",
+              "value": "Письма для компаний созданы. Посмотрите на https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit?gid=0#gid=0",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -160,
+        660
+      ],
+      "id": "4ddeae11-54f6-4c28-b4dc-97d56c57cd47",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "content": "## Получение сайтов компаний по запросу",
+        "height": 240,
+        "width": 640,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        -100
+      ],
+      "id": "9c5febdd-4736-4b73-8109-c01ff5e3463c",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "content": "## Получение результата",
+        "height": 220,
+        "width": 300,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        600
+      ],
+      "id": "63d29cc0-87c6-42a0-924f-d6d2368a6e9d",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Цикл прохода по запросам для записи и проверки",
+        "height": 340,
+        "width": 1180,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        -200,
+        200
+      ],
+      "id": "375d2028-b46f-447f-8910-bba10ea4e341",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA",
+          "mode": "list",
+          "cachedResultName": "Лиды компаний",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Компании",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Сайт": "={{ $json[\"Сайт\"] }}",
+            "Черновик письма": "Нет почты"
+          },
+          "matchingColumns": [
+            "Сайт"
+          ],
+          "schema": [
+            {
+              "id": "Сайт",
+              "displayName": "Сайт",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Компания",
+              "displayName": "Компания",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Почта",
+              "displayName": "Почта",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Телефон",
+              "displayName": "Телефон",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Описание компании",
+              "displayName": "Описание компании",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Предложение автоматизации",
+              "displayName": "Предложение автоматизации",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Рабор предлооженной автоматизации",
+              "displayName": "Рабор предлооженной автоматизации",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Черновик письма",
+              "displayName": "Черновик письма",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Статус отправки письма",
+              "displayName": "Статус отправки письма",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Статус получения данных",
+              "displayName": "Статус получения данных",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        260,
+        280
+      ],
+      "id": "a1547786-6fd7-4b65-8b01-ca6f84d91241",
+      "name": "Google Sheets2",
+      "retryOnFail": true,
+      "waitBetweenTries": 3000,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4Qvah38VXFq5ER8I",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "qury": "start"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "120a3f5e-b1de-4026-9313-36de29a8801f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "813452afcbfb0b8400f62e70316975ce1f9093fd797cf772b941bbc049247f99"
+  },
+  "id": "yiTucUfF0GQc2rze",
+  "tags": [
+    {
+      "createdAt": "2025-02-07T14:41:19.902Z",
+      "updatedAt": "2025-02-07T14:41:19.902Z",
+      "id": "8cCaxKA7JGSfSTNY",
+      "name": "MASK"
+    },
+    {
+      "createdAt": "2025-02-24T12:32:02.569Z",
+      "updatedAt": "2025-02-24T12:32:02.569Z",
+      "id": "2KX16trsWEyCq7lN",
+      "name": "scraper"
+    }
+  ]
+}

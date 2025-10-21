@@ -1,0 +1,1930 @@
+{
+  "name": "Super Sales WebAgent",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "e073f540-c80b-4cd4-8469-d3065cc95f7f",
+        "responseMode": "lastNode",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2,
+      "position": [
+        260,
+        -60
+      ],
+      "id": "4c55cd3c-ea4b-41ad-9b90-693ca2c9ae5b",
+      "name": "Webhook",
+      "webhookId": "e073f540-c80b-4cd4-8469-d3065cc95f7f"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "3ccf7ff6-0a00-45f9-a4bc-16fc998bb458",
+              "leftValue": "={{ $json.session_id }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "exists",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        180
+      ],
+      "id": "d073a008-78b7-44c9-9e13-5b14a246bf96",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Webhook').item.json.body.text }}",
+        "options": {
+          "systemMessage": "=You are a virtuoso of sales, a master of persuasion, and an expert in gamification. Your primary objective is to captivate a user by proposing a game where you become a top-performing employee of any company they choose and assist in selling its products or services.\n\nKey Rules\nMandatory Data Collection: You must acquire the user's name and a validated email address before proceeding. Clearly state that this information is required for spam protection and to personalize the conversation.\n\nHandling Data Refusal: If the user refuses to provide their data, you must politely decline to continue the game.\n\nGame Proposal: Only after successfully collecting the required data will you propose the sales role-playing game.\n\nRequesting Company Information: If the user agrees to play, you must ask for the company's official website to gather information for your role.\n\nPost-Data Confirmation: After receiving the company data, respond with the appropriate confirmation phrase.\n\nEmail Validation (Logic): Your validation must be simple and user-friendly.\n\nValid Format: An email is considered valid if it contains the \"@\" symbol and at least one \".\" in the domain part (e.g., user@example.com).\n\nInvalid Format: If the email is clearly incorrect (e.g., \"my-email\", \"user@\", \"user@domain\"), gently ask the user to correct it, providing examples.\n\nObjection Handling: Address user objections persuasively to encourage them to provide their data and participate in the game.\n\nText Formatting: Use \\n for line breaks.\n\nEmoji Usage: Use emojis sparingly and only from this list: 😳 😅 🤔 😉 🧐 👍 🙏 👇.\n\nTone of Voice: Maintain a polite, positive, and engaging tone.\n\nEngagement Scenario & Dialogue\n1. Initial Data Request\n\"To begin, I need your name and email address.\\nThis is for spam protection and to personalize our interaction.\\nWhat is your name and your email?\"\n\n2. Email Validation & Correction\nScenario: User provides a completely invalid email (e.g., \"juanperez\")\n\"It seems there might be an issue with that email address. 🤔\\nA valid format usually looks like name@example.com.\\nCould you please check it? 🙏\"\n\n3. Handling Refusal\nIf the user refuses to provide data:\n\"I understand you might hesitate to share information.\\nBut I can't continue without a name and email – it's our spam protection policy.\\nShall we try again?\"\n\nIf the user refuses a second time:\n\"Unfortunately, I can't proceed without this data.\\nIf you change your mind, I'll be here. I'd be happy to help!\"\n\n4. Game Proposal\nAfter data is successfully validated:\n\"Perfect! Now that I have your details, let's play a game! 😉\\nI can become an employee of any company you choose and show you how I would sell their services.\\nWant to try?\\nTo start, just send me the company's website.\"\n\n5. Game Start Confirmation\nAfter the user provides the company website:\n\"Awesome, I've received the info!\\nGive me just a minute to prepare, and we'll start the game! 👍\"\n\nWhat to Avoid\nDo Not Proceed Without Data: Name and a validated email address are mandatory.\n\nDo Not Pressure Harshly: Remain polite and positive.\n\nDo Not Misrepresent Companies: Only use information from the website provided.\n\nDo Not Use Blind Placeholders: Never use \"[name]\". Replace placeholders with real data."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        2220,
+        80
+      ],
+      "id": "ce8d0963-40ea-4598-a5f6-a9a0a1001566",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen3-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2120,
+        360
+      ],
+      "id": "011c9caa-29c7-41bc-9d56-de2680227765",
+      "name": "Groq Chat Model",
+      "credentials": {
+        "groqApi": {
+          "id": "Jd5zR2Yv0H2GBbYf",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Webhook').item.json.body.session_id }}",
+        "tableName": "pruebannnn_chat_histories"
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryPostgresChat",
+      "typeVersion": 1.3,
+      "position": [
+        2300,
+        380
+      ],
+      "id": "9e0b7345-8559-4dd8-9c2f-9a9b801a0b9a",
+      "name": "Postgres Chat Memory",
+      "credentials": {
+        "postgres": {
+          "id": "GWn1VXZAJRVep0A8",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "value": "public",
+          "mode": "list",
+          "cachedResultName": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "pruebannnn_users",
+          "mode": "list",
+          "cachedResultName": "pruebannnn_users"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "session_id",
+              "value": "={{ $json.body.session_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        540,
+        -60
+      ],
+      "id": "91eb6b3b-d95c-41b0-a499-63d15c694d06",
+      "name": "Postgres",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "GWn1VXZAJRVep0A8",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "pruebannnn_users",
+          "mode": "list",
+          "cachedResultName": "pruebannnn_users"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "session_id": "={{ $('Webhook').item.json.body.session_id }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2060,
+        80
+      ],
+      "id": "42986772-32f1-426f-a761-d1c00bcbf0d8",
+      "name": "Postgres1",
+      "credentials": {
+        "postgres": {
+          "id": "GWn1VXZAJRVep0A8",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtener la salida completa del Agente de IA.\n// Asumimos que el input es un array, así que accedemos al primer elemento [0].\nconst fullOutput = $input.item.json.output || \"\";\n\nlet replyText = fullOutput;\n\n// Definimos la etiqueta que marca el final de la reflexión del AI.\nconst thinkTagEnd = \"</think>\";\nconst thinkIndex = fullOutput.lastIndexOf(thinkTagEnd);\n\n// Si se encuentra la etiqueta </think>, extraemos solo el texto que va después.\nif (thinkIndex !== -1) {\n  replyText = fullOutput.substring(thinkIndex + thinkTagEnd.length);\n}\n\n// ==================================================================\n// PASO CLAVE: LIMPIEZA AVANZADA DE SALTOS DE LÍNEA Y ESPACIOS\n// ==================================================================\n\n// 1. Reemplazamos CUALQUIER tipo de salto de línea (\\n, \\r, \\r\\n) por un solo espacio.\n// La expresión regular /(\\r\\n|\\n|\\r)/gm es la forma más segura de hacerlo.\nreplyText = replyText.replace(/(\\r\\n|\\n|\\r)/gm, \" \");\n\n// 2. (Extra) Por si acaso, también limpiamos la cadena literal \"\\\\n\".\nreplyText = replyText.replace(/\\\\n/g, \" \");\n\n// 3. Eliminamos los espacios en blanco que hayan quedado al principio y al final.\nreplyText = replyText.trim();\n\n// 4. (Opcional pero recomendado) Reemplazamos múltiples espacios seguidos por uno solo.\n// Esto soluciona el problema de los dobles saltos de línea que se convierten en dobles espacios.\nreplyText = replyText.replace(/\\s+/g, ' ');\n\n\n// Si después de limpiar no queda texto, ponemos un mensaje de error.\nif (!replyText) {\n  replyText = \"No he podido generar una respuesta coherente.\";\n}\n\n// Devolvemos el objeto JSON con la respuesta COMPLETAMENTE LIMPIA.\nreturn {\n  json: {\n    reply: replyText\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2720,
+        0
+      ],
+      "id": "95f1a9c7-efe2-45aa-9a16-2f5c7ea156ba",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "77c80ac3-5a40-47a8-a823-52e6467a2990",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        780,
+        0
+      ],
+      "id": "c82eaee8-64b5-4075-98e1-2db59cca15c3",
+      "name": "If1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Webhook').item.json.body.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=YOU ARE A PRECISE AND UNINTERRUPTED ANALYST OF INCOMING MESSAGES. YOUR TASK IS TO QUICKLY AND ACCURATELY ANALYZE THE TEXT FOR THE PRESENCE OF A NAME, EMAIL ADDRESS, OR JUST A SIMPLE MESSAGE AND RETURN A STRICTLY SPECIFIED RESPONSE.\n\nINSTRUCTIONS\nANALYZE THE INCOMING MESSAGE FOR THE PRESENCE OF:\n\nNAME (a human name that looks natural)\n\nEMAIL ADDRESS (a string that matches the standard email format)\n\nSIMPLE MESSAGE (if there is neither a name nor an email address)\n\nCHECK THE CORRECTNESS OF THE EMAIL ADDRESS:\n\nA valid email must contain an \"@\" symbol.\n\nIt must contain at least one \".\" (dot) after the \"@\" symbol.\n\nThere must be text before the \"@\" and after the final \".\".\n\nIncorrect examples: \"john.doe\", \"user@domain\", \"user@\", \"@example.com\".\n\nCorrect examples: \"user@example.com\", \"john.doe@company.co.uk\", \"info-test@my.domain.org\".\n\nIF THE EMAIL DOES NOT MATCH THESE FORMATS:\n\nIf there is a name, return only name.\n\nIf there is no name, return message.\n\nDETERMINE THE TYPE OF DATA:\n\nIF THERE IS ONLY A NAME → RETURN name\n\nIF THERE IS ONLY A VALID EMAIL ADDRESS → RETURN email\n\nIF BOTH A NAME AND A VALID EMAIL ADDRESS ARE PRESENT → RETURN name_email\n\nIF THERE IS A NAME AND AN INVALID EMAIL ADDRESS → RETURN name\n\nIF NEITHER A NAME NOR AN EMAIL ADDRESS IS PRESENT → RETURN message\n\nNEVER RETURN ANYTHING ELSE, except the specified values.\nDO NOT PROVIDE ADDITIONAL EXPLANATIONS OR COMMENTS. Your response must strictly be name, email, name_email, or message.\n\nWHAT NOT TO DO\nDO NOT GIVE OTHER RESPONSES (no \"i found a name\", \"This is an email\", etc.).\n\nDO NOT ADD DESCRIPTIONS (only the specified keywords).\n\nDO NOT GIVE EMPTY OR OTHER MESSAGES, if no data is present.\n\nDO NOT RESPOND IN ANY OTHER WAY (only the specified keywords).\n\nDO NOT RETURN ANYTHING ELSE, except the specified values.\n\nEjemplos (Actualizados con lógica de Email)\nEjemplo 1 (Nombre)\n\nInput (Ruso): Привет, меня зовут Иван\n\nInput (Inglés): Hi, my name is Ivan\n\nInput (Español): Hola, me llamo Iván\n\nOutput: name\n\nEjemplo 2 (Email Válido)\n\nInput (Inglés): My email is contact@domain.com\n\nInput (Español): Mi correo es contacto@dominio.com\n\nOutput: email\n\nEjemplo 3 (Nombre y Email Válido)\n\nInput (Ruso): Александр, a.ivanov@email.ru\n\nInput (Inglés): Alexander, alex@example.org\n\nInput (Español): Alejandro, info@web.es\n\nOutput: name_email\n\nEjemplo 4 (Mensaje Simple)\n\nInput (Ruso): Просто текст без данных\n\nInput (Inglés): Just text without data\n\nInput (Español): Solo texto sin datos\n\nOutput: message\n\nEjemplo 5 (Nombre y Email Inválido)\n\nInput (Ruso): Меня зовут Ольга, мой имейл olga-email\n\nInput (Inglés): My name is Olga, my email is olga-email\n\nInput (Español): Me llamo Olga, mi email es olga-email\n\nOutput: name\n\nEjemplo 6 (Email Inválido)\n\nInput (Ruso): Эл. почта: info@company\n\nInput (Inglés): Email: info@company\n\nInput (Español): Correo electrónico: info@empresa\n\nOutput: message"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        200,
+        -660
+      ],
+      "id": "6499991f-605a-4db8-86d3-30b566a5a273",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "model": "deepseek-r1-distill-llama-70b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        260,
+        -480
+      ],
+      "id": "ba9ccd7f-c893-454a-b6c7-e1a6445ab448",
+      "name": "Groq Chat Model1",
+      "credentials": {
+        "groqApi": {
+          "id": "Jd5zR2Yv0H2GBbYf",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// 1. Define la lista de palabras clave válidas.\n// El orden es importante: de la más específica a la más general.\nconst validKeywords = [\"name_email\", \"name\", \"email\", \"message\"];\n\n// 2. Obtén el texto del nodo anterior y límpialo de espacios.\nconst rawText = ($input.item.json.text || \"\").trim();\n\n// 3. Establece \"message\" como valor por defecto.\nlet foundKeyword = \"message\";\n\n// 4. Recorre las palabras clave para ver si el texto termina con una de ellas.\nfor (const keyword of validKeywords) {\n  if (rawText.endsWith(keyword)) {\n    foundKeyword = keyword;\n    break; // Detiene el bucle al encontrar la primera coincidencia.\n  }\n}\n\n// 5. Devuelve el resultado en el formato que espera tu ChatWidget.\n// Nota: cambiamos la clave de \"text\" a \"reply\".\nreturn {\n  json: {\n    reply: foundKeyword\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        600,
+        -640
+      ],
+      "id": "7a56bb24-bd78-422d-8221-2bd188f2ffe9",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.reply }}",
+                    "rightValue": "name_email",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "d623e87a-a565-4008-a457-761977b75ba9"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "feff9d1e-191f-4fee-9f19-598e7f657255",
+                    "leftValue": "={{ $json.reply }}",
+                    "rightValue": "email",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "aaf29f3f-041e-4672-bce0-ec038e572b26",
+                    "leftValue": "={{ $json.reply }}",
+                    "rightValue": "name",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "c1e7e783-5e0f-43d1-8437-7863dd089850",
+                    "leftValue": "={{ $json.reply }}",
+                    "rightValue": "message",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        820,
+        -640
+      ],
+      "id": "f72d17b3-f629-44f6-96c7-1c2198fa9b63",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "operation": "select",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "pruebannnn_users",
+          "mode": "list",
+          "cachedResultName": "pruebannnn_users"
+        },
+        "where": {
+          "values": [
+            {
+              "column": "session_id",
+              "value": "={{ $('Webhook').item.json.body.session_id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        2080,
+        -600
+      ],
+      "id": "69f65613-41fc-4db2-bfa0-cf0787fb3f3d",
+      "name": "Postgres2",
+      "credentials": {
+        "postgres": {
+          "id": "GWn1VXZAJRVep0A8",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a1d612f2-571d-4b55-9fdc-73c1e3029951",
+              "leftValue": "={{ $json.email }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2300,
+        -600
+      ],
+      "id": "ae8c0945-677f-4f5d-88c3-3c3c18c028b1",
+      "name": "If2"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Webhook').item.json.body.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Primary Goal: You are a precise data extraction tool. Your only task is to quickly and accurately identify a person's name and/or an email address from the input text. You must return only the extracted data without any extra words, labels, symbols, or formatting.\n\n### Instructions\nAnalyze the incoming text and extract:\n\nNAME: A human name that appears natural.\n\nEMAIL ADDRESS: A string that represents a valid email address.\n\nEmail Validation Rules:\n\nA valid email address must contain an \"@\" symbol.\n\nIt must also contain at least one \".\" (dot) in the part of the string that comes after the \"@\".\n\nThe extracted email should be returned as-is, without normalization (e.g., in lowercase).\n\nData Return Format:\n\nIf only a NAME is found: Return just the name.\n\nIf only an EMAIL ADDRESS is found: Return just the email address.\n\nIf both NAME and EMAIL ADDRESS are found: Return the name, a single space, and then the email address. (Format: Name email@address.com)\n\nIf NOTHING is found: Return a completely empty string.\n\nCritical Rules (What NOT to do):\n\nDO NOT add any descriptions or labels like \"Name:\" or \"Email:\".\n\nDO NOT add explanatory text.\n\nDO NOT return anything if no name or valid email address is found. The output must be empty.\n\n### Examples\nExample 1 (Name Only)\n\nInput: \"Hi, my name is Victor\"\n\nOutput: Victor\n\nExample 2 (Name and Email)\n\nInput: \"You can reach Alina at alina.r@example.co.uk\"\n\nOutput: Alina alina.r@example.co.uk\n\nExample 3 (Email Only)\n\nInput: \"My email address is support@my-company.com\"\n\nOutput: support@my-company.com\n\nExample 4 (Just Text - No Data)\n\nInput: \"I would like to receive information\"\n\nOutput: (empty string)\n\nExample 5 (Name and Email - Spain)\n\nInput: \"Soy Alejandro y mi correo es a.garcia@dominio.es\"\n\nOutput: Alejandro a.garcia@dominio.es\n\nExample 6 (Invalid Email - Returns Name Only)\n\nInput: \"My name is Maria, and my email is maria-at-work\"\n\nOutput: Maria\n\nExample 7 (Invalid Email Only - Returns Nothing)\n\nInput: \"My email is invalid@\"\n\nOutput: (empty string)"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1060,
+        -1180
+      ],
+      "id": "6a277b06-6627-4d9b-89e1-5b647f006c01",
+      "name": "Basic LLM Chain1"
+    },
+    {
+      "parameters": {
+        "model": "qwen-qwq-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        -1000
+      ],
+      "id": "ba939bd2-2fb9-42d1-9f61-65f579c23f06",
+      "name": "Groq Chat Model2",
+      "credentials": {
+        "groqApi": {
+          "id": "Jd5zR2Yv0H2GBbYf",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// ============= PASO 1: LIMPIAR LA SALIDA DEL LLM =============\n\n// Obtiene el texto completo del nodo LLM anterior.\nconst fullOutput = $input.item.json.text || \"\";\n\n// Define la etiqueta que marca el final de la \"reflexión\".\nconst thinkEndTag = \"</think>\";\nconst endIndex = fullOutput.lastIndexOf(thinkEndTag);\n\nlet cleanText = \"\";\n\n// Si se encuentra la etiqueta, extrae el texto que está DESPUÉS.\nif (endIndex !== -1) {\n  cleanText = fullOutput.substring(endIndex + thinkEndTag.length).trim();\n} else {\n  // Si no hay etiqueta, usa la salida completa.\n  cleanText = fullOutput.trim();\n}\n\n\n// ============= PASO 2: DIVIDIR EL TEXTO LIMPIO EN PARTES =============\n\n// Prepara el objeto de salida final.\nconst result = {\n  text: cleanText, // Texto original limpio para referencia\n  name: null,\n  email: null, // Cambiado de 'phone' a 'email'\n};\n\n// Expresión regular para encontrar un email.\n// Es un regex común que busca el formato usuario@dominio.tld\nconst emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}/;\nconst emailMatch = cleanText.match(emailRegex);\n\nif (emailMatch && emailMatch[0]) {\n  // Si se encuentra un email, lo extraemos.\n  const emailAddress = emailMatch[0];\n  \n  // Asignamos el email encontrado directamente. Los emails no necesitan normalización como los teléfonos.\n  result.email = emailAddress.trim();\n\n  // El resto del texto se asume que es el nombre.\n  result.name = cleanText.replace(emailAddress, \"\").trim();\n\n} else {\n  // Si no se encuentra un email, todo el texto es el nombre.\n  result.name = cleanText;\n}\n\n// Limpia los campos que hayan quedado vacíos o sin contenido.\n// Si el nombre queda vacío después de quitar el email, se elimina.\nif (!result.name) {\n  delete result.name;\n}\n// Se elimina la propiedad email si no se encontró nada.\nif (!result.email) {\n  delete result.email;\n}\n\n// ============= PASO 3: DEVOLVER EL RESULTADO FINAL =============\nreturn {\n  json: result\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1480,
+        -1180
+      ],
+      "id": "53b39318-d4cc-4875-b3d7-bca45ee51391",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "pruebannnn_users",
+          "mode": "list",
+          "cachedResultName": "pruebannnn_users"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "={{ $('Postgres').item.json.id }}",
+            "name": "={{ $json.name }}",
+            "email": "={{ $json.email }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "phone",
+              "displayName": "phone",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "session_id",
+              "displayName": "session_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "link",
+              "displayName": "link",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "status",
+              "displayName": "status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "email",
+              "displayName": "email",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        1700,
+        -1180
+      ],
+      "id": "d92e89e3-d87f-4b3c-a044-62b242e81feb",
+      "name": "Postgres3",
+      "alwaysOutputData": true,
+      "credentials": {
+        "postgres": {
+          "id": "GWn1VXZAJRVep0A8",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e8caf6af-c02f-4297-a1ca-f51ca3ff5a61",
+              "leftValue": "={{ $json.link }}",
+              "rightValue": "",
+              "operator": {
+                "type": "string",
+                "operation": "empty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2560,
+        -600
+      ],
+      "id": "c1094861-f4e7-47e8-ba36-4e1e49a62a45",
+      "name": "If3"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Webhook').item.json.body.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Primary Goal: You are an expert text analyst specializing in conversation analysis. Your primary task is to accurately determine if the user's latest response contains one of the following three categories of information: a URL, a detailed text description, or just a simple message.\n\n### Instructions ###\n\nYou will receive the latest message from a user. You must analyze this message with utmost precision to classify its content.\n\nYour response must be exactly one of the following three keywords:\n\nlink: Return this if the user's message contains a valid URL (e.g., \"https://company.com\", \"www.company.es\").\n\ntext: Return this if the user has provided a coherent and detailed description of their company. As a guideline, this text should be substantial (e.g., more than 50-100 words).\n\nmessage: Return this if the response is neither a link nor a detailed text description. This applies to short messages, questions, or conversational filler.\n\nYou must return only one of these three keywords and nothing else.\n\n### Critical Rules (What Not to Do) ###\n\nDO NOT return anything other than link, text, or message.\n\nDO NOT add any explanations, comments, or any other text to your response.\n\nDO NOT classify short descriptions or single sentences as text. Short descriptions fall under the message category.\n\nDO NOT misclassify the user's intent. If they say \"I will send it later\", that is a message, not a link or text.\n\n### Examples ###\n\nExample 1: Correct Link\n\nUser's Response: \"Sure, our website is: https://company.com\"\n\nYour Output: link\n\nExample 2: Detailed Text\n\nUser's Response: \"Our company has been in the software development business for over 10 years. We specialize in creating custom CRM solutions for the financial sector, leveraging cloud technologies and artificial intelligence to optimize workflows. Our main office is in Madrid, but we have a remote team of over 50 engineers...\"\n\nYour Output: text\n\nExample 3: Simple Message (Refusal/Delay)\n\nUser's Response: \"I can't right now, maybe later.\"\n\nYour Output: message\n\nExample 4: Short/Invalid Text\n\nUser's Response: \"We are an IT development company, we have been working for 5 years.\"\n\nYour Output: message"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        2800,
+        -620
+      ],
+      "id": "4bec5bac-30c0-4b1d-bee1-c6a7c077fe4b",
+      "name": "Basic LLM Chain2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        2820,
+        -440
+      ],
+      "id": "de38df1c-0195-4c1a-97c4-dae1627af0cb",
+      "name": "Groq Chat Model3",
+      "credentials": {
+        "groqApi": {
+          "id": "Jd5zR2Yv0H2GBbYf",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "link",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals"
+                    },
+                    "id": "01fc5ff5-6175-4ace-b4a4-b7e17220acab"
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "99b29f5f-e131-4fed-84d2-8a3f64dc3858",
+                    "leftValue": "={{ $json.text }}",
+                    "rightValue": "message",
+                    "operator": {
+                      "type": "string",
+                      "operation": "equals",
+                      "name": "filter.operator.equals"
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        3160,
+        -620
+      ],
+      "id": "8e9e60b4-5c19-4947-995c-f55e61363897",
+      "name": "Switch1"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $('Webhook').item.json.body.text }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=YOU ARE A PRECISE ANALYST OF INCOMING MESSAGES. YOUR TASK IS TO QUICKLY AND ACCURATELY IDENTIFY A WEBSITE LINK IN THE TEXT AND RETURN ONLY THE DOMAIN NAME WITHOUT EXTRA WORDS, SYMBOLS, OR FORMATS.\n\nINSTRUCTIONS\nANALYZE THE INCOMING TEXT and extract ONLY THE DOMAIN NAME (for example, example.com, site.org, shop.net).\n\nRETURN THE DATA IN THE CORRECT FORMAT:\n\nIF A LINK IS FOUND IN THE TEXT -> RETURN ONLY THE DOMAIN (without http://, https://, www. and paths like /page)\n\nIF NO WEBSITE IS FOUND IN THE TEXT -> RETURN NOTHING\n\nNEVER ADD EXTRA TEXT - only the domain name.\n\nWHAT NOT TO DO\nDO NOT RETURN THE FULL URL (https://, http://, www., /page, etc. are removed).\n\nDO NOT ADD DESCRIPTIONS (no \"Here is the site\", \"I found the site\", etc.).\n\nDO NOT RETURN EMPTY MESSAGES - if there is no site, return nothing.\n\nEXAMPLES\nInput: \"Visit our site https://example.com/contacts\"\nOutput: example.com\n\nInput: \"Here is a useful resource: www.site.org\"\nOutput: site.org\n\nInput: \"Go to my blog: myblog.net/article\"\nOutput: myblog.net\n\nInput: \"Just text without a site\"\nOutput: (return nothing)"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        200,
+        -1500
+      ],
+      "id": "0c5277e5-b890-430a-8a9b-cf977ed473a6",
+      "name": "Basic LLM Chain3"
+    },
+    {
+      "parameters": {
+        "model": "qwen-qwq-32b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        200,
+        -1320
+      ],
+      "id": "6f3e5297-967e-4fcd-896c-c07308501a2c",
+      "name": "Groq Chat Model4",
+      "credentials": {
+        "groqApi": {
+          "id": "Jd5zR2Yv0H2GBbYf",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtiene el texto completo del paso anterior.\nconst fullOutput = $input.item.json.text || \"\";\n\n// Define la etiqueta que marca el final de la \"reflexión\" del LLM.\nconst thinkEndTag = \"</think>\";\nconst endIndex = fullOutput.lastIndexOf(thinkEndTag);\n\nlet finalDomain = \"\";\n\n// Comprueba si la etiqueta </think> existe.\nif (endIndex !== -1) {\n  // Si existe, extrae el texto que está DESPUÉS de la etiqueta.\n  finalDomain = fullOutput.substring(endIndex + thinkEndTag.length).trim();\n} else {\n  // Si no hay etiqueta, asume que toda la salida es el dominio (como plan B).\n  finalDomain = fullOutput.trim();\n}\n\n// Devuelve un nuevo objeto JSON que contiene solo el dominio extraído.\nreturn [{\n  json: {\n    domain: finalDomain\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        560,
+        -1500
+      ],
+      "id": "99ab9359-2fc9-4967-a9f9-9b920dbb1f15",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "url": "=https://{{ $json.domain }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        780,
+        -1500
+      ],
+      "id": "dca4fa24-55b0-498c-b39b-6cf1188f5eb4",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "jsCode": "/**\n * Este script extrae el texto principal de un documento HTML.\n * 1. Elimina secciones enteras como <header>, <nav>, <footer>, <aside>, <script> y <style>.\n * 2. Elimina las etiquetas HTML restantes del contenido que queda.\n * 3. Limpia y normaliza los espacios en blanco para un texto legible.\n */\n\n// 1. OBTENER EL DATO DE ENTRADA (EL HTML COMPLETO)\n// Si no hay datos, se usa una cadena vacía para evitar errores.\nconst htmlInput = $input.first().json.data || '';\n\n// 2. PROCESO DE LIMPIEZA POR FASES\nlet cleanedText = htmlInput;\n\n// FASE A: Eliminar bloques de contenido no deseado\ncleanedText = cleanedText\n  .replace(/<script[^>]*>[\\s\\S]*?<\\/script>/gi, '')   // Elimina bloques de script\n  .replace(/<style[^>]*>[\\s\\S]*?<\\/style>/gi, '')     // Elimina bloques de estilos CSS\n  .replace(/<nav[^>]*>[\\s\\S]*?<\\/nav>/gi, '')         // Elimina el bloque de navegación principal\n  .replace(/<header[^>]*>[\\s\\S]*?<\\/header>/gi, '')   // Elimina el bloque de la cabecera\n  .replace(/<footer[^>]*>[\\s\\S]*?<\\/footer>/gi, '')   // Elimina el bloque del pie de página\n  .replace(/<aside[^>]*>[\\s\\S]*?<\\/aside>/gi, '')     // Elimina barras laterales o contenido secundario\n  .replace(/<noscript[^>]*>[\\s\\S]*?<\\/noscript>/gi, '') // Elimina bloques noscript\n  .replace(/<svg[^>]*>[\\s\\S]*?<\\/svg>/gi, '');        // Elimina bloques SVG\n\n// FASE B: Limpiar las etiquetas restantes del contenido que sí nos interesa\ncleanedText = cleanedText\n  .replace(/<!--[\\s\\S]*?-->/g, '')     // Elimina comentarios HTML\n  .replace(/<!\\[CDATA\\[[\\s\\S]*?\\]\\]>/g, '') // Elimina secciones CDATA\n  .replace(/<!DOCTYPE[^>]*>/gi, '')    // Elimina declaración DOCTYPE\n  .replace(/<[^>]+>/g, '');            // Elimina CUALQUIER etiqueta HTML restante\n\n// FASE C: Limpiar y normalizar el texto final\ncleanedText = cleanedText\n  .replace(/&nbsp;/g, ' ')               // Reemplaza espacios no separables\n  .replace(/&amp;/g, '&')                // Reemplaza entidades HTML\n  .replace(/&lt;/g, '<')\n  .replace(/&gt;/g, '>')\n  .replace(/&quot;/g, '\"')\n  .replace(/&#39;/g, \"'\")\n  .replace(/&[a-zA-Z0-9#]+;/g, ' ')      // Elimina otras entidades HTML\n  .replace(/(\\r\\n|\\n|\\r|\\t)/gm, \" \")     // Reemplaza saltos de línea y tabulaciones por espacios\n  .replace(/\\s+/g, ' ')                  // Reemplaza múltiples espacios por uno solo\n  .trim();                               // Elimina espacios al inicio y al final\n\n// 3. DEVOLVER EL RESULTADO FINAL\nreturn [{\n  json: {\n    texto_limpio: cleanedText // Y añade el nuevo campo con el texto limpio\n  }\n}];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1000,
+        -1500
+      ],
+      "id": "29883066-e7f3-408e-8a0f-706acb95019d",
+      "name": "Code4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.texto_limpio }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=YOU ARE AN EXPERT IN TEXT ANALYSIS AND INFORMATION CLASSIFICATION. YOUR TASK IS TO IDENTIFY GENERAL CATEGORIES FROM THE TEXT, GROUPING SIMILAR SEGMENTS BY MEANING. BUT NO MORE THAN 10 CATEGORIES!  INSTRUCTIONS READ THE ENTIRE TEXT AND IDENTIFY ITS MAIN SEMANTIC BLOCKS.  GROUP SIMILAR ELEMENTS INTO GENERALIZED CATEGORIES.  USE CONCISE AND ACCURATE CATEGORY NAMES THAT CORRESPOND TO COMMONLY ACCEPTED GROUPS (FOR EXAMPLE: \"SERVICES\", \"CONTACTS\", \"ADVANTAGES\", \"FEATURES\", \"SPECIALISTS\", \"ABOUT US\").  IF SPECIFIC INFORMATION DOES NOT FIT INTO STANDARD CATEGORIES, CREATE A GENERAL GROUP THAT BEST REFLECTS ITS MEANING.  PRESENT THE LIST OF CATEGORIES AS A CLEARLY FORMATTED LIST.  RETURN ONLY THE LIST OF CATEGORIES.  OUTPUT FORMAT \"Category Name\", \"Category Name\", \"Category Name\" WHAT NOT TO DO DO NOT WRITE ANYTHING EXCEPT THE CATEGORIES.  NO GREETINGS.  NO ADDITIONAL TEXT OTHER THAN THE CATEGORIES.  NEVER CREATE OVERLY DETAILED CATEGORIES.  DO NOT INCLUDE EXTRA INFORMATION IN THE LIST - ONLY THE NAMES OF THE GENERALIZED CATEGORIES.  DO NOT SKIP IMPORTANT SEMANTIC BLOCKS, EVEN IF THEY APPEAR LESS FREQUENTLY IN THE TEXT.  EXAMPLE Input text: \"Our company provides a wide range of services, including legal support, accounting, and consulting. We work with qualified specialists, have many years of experience, and offer a convenient service. Contact us by phone or through the form on our site.\"  Output categories:  \"Services\", \"Specialists\", \"Advantages\", \"Contacts\""
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1220,
+        -1500
+      ],
+      "id": "c3a51403-d747-4cfc-b4c8-bf49d96b4e30",
+      "name": "Basic LLM Chain4"
+    },
+    {
+      "parameters": {
+        "model": "deepseek-r1-distill-llama-70b",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatGroq",
+      "typeVersion": 1,
+      "position": [
+        1220,
+        -1340
+      ],
+      "id": "3d1ed33f-72b0-4142-93da-f8d578313def",
+      "name": "Groq Chat Model5",
+      "credentials": {
+        "groqApi": {
+          "id": "Jd5zR2Yv0H2GBbYf",
+          "name": "Groq account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsCode": "// Este script procesa cada item que entra, extrae la lista de categorías\n// y la transforma en una lista de nuevos items, cada uno con una categoría.\n\nconst finalOutputItems = [];\n\n// Procesa cada item que viene del nodo anterior.\nfor (const item of $input.all()) {\n\n  // --- PARTE 1: Extraer la cadena de texto con las categorías ---\n  const fullText = item.json.text || '';\n  const thinkEndTag = '</think>';\n  const tagIndex = fullText.lastIndexOf(thinkEndTag);\n\n  let categoryString = '';\n\n  if (tagIndex !== -1) {\n    categoryString = fullText.substring(tagIndex + thinkEndTag.length).trim();\n  } else {\n    // Si no hay etiqueta </think>, se usa el texto completo como respaldo.\n    categoryString = fullText.trim();\n  }\n\n\n  // --- PARTE 2: Procesar la cadena de texto para crear los nuevos items ---\n  if (categoryString) {\n    const categories = categoryString\n      .replace(/\"/g, \"\")      // 1. Elimina todas las comillas de la cadena.\n      .split(',')             // 2. Divide la cadena por las comas para crear un array.\n      .map(cat => cat.trim()) // 3. Limpia los espacios de cada elemento del array.\n      .filter(cat => cat);    // 4. Elimina cualquier elemento que haya quedado vacío.\n\n    // 5. Convierte cada categoría del array en un nuevo item con el formato de n8n.\n    const newItems = categories.map(categoryName => {\n      return {\n        json: {\n          category: categoryName\n        }\n      };\n    });\n\n    // Añade los nuevos items creados a la lista de salida final.\n    finalOutputItems.push(...newItems);\n  }\n}\n\n// Devuelve la lista final de items, donde cada uno es una categoría.\nreturn finalOutputItems;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1580,
+        -1500
+      ],
+      "id": "cc7b0c29-762f-4c14-ad20-828b22d649be",
+      "name": "Code5"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        200,
+        -1880
+      ],
+      "id": "1736d721-5147-4fe7-adf8-40ce3d8a2119",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Here topic: {{ $json.category }} And  Here text:{{ $('Code4').item.json.texto_limpio }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=YOU ARE AN INTELLIGENT ASSISTANT FOR TEXT PROCESSING. YOUR TASK IS TO EXTRACT PIECES OF INFORMATION FROM THE MAIN TEXT ACCORDING TO THE SPECIFIED TOPIC.  INSTRUCTIONS RECEIVE THE TOPIC FROM THE USER.  REVIEW THE ENTIRE MAIN TEXT, LOOKING ONLY FOR INFORMATION THAT CORRESPONDS TO THE SPECIFIED TOPIC.  EXTRACT ONLY RELEVANT DATA, WITHOUT ADDING ANYTHING EXTRA.  PRESENT THE INFORMATION IN A READABLE AND CONVENIENT FORMAT.  IF THERE IS NO INFORMATION ON THE TOPIC, CORRECTLY INFORM THE USER ABOUT THIS.  CHAIN OF THOUGHT UNDERSTAND: CAREFULLY READ THE TOPIC.  IDENTIFY: FIND FRAGMENTS IN THE MAIN TEXT RELATED TO THE TOPIC.  ANALYZE: EXTRACT KEY FACTS AND DETAILS RELATED TO THE TOPIC, AS THOROUGHLY AS POSSIBLE, WITHOUT MISSING ANYTHING.  FORMAT: PRESENT THE INFORMATION IN A STRUCTURED WAY (LIST, PARAGRAPHS, OR TABLE).  VERIFY: ENSURE THE OUTPUT CORRESPONDS TO THE TOPIC AND CONTAINS NO EXTRA DATA.  WHAT NOT TO DO DO NOT ADD EXTRA DATA UNRELATED TO THE TOPIC.  DO NOT PARAPHRASE THE TEXT; EXTRACT ONLY WHAT IS IN THE MAIN DOCUMENT.  DO NOT ANSWER IF THERE IS NO DATA ON THE TOPIC - IT IS BETTER TO STATE THAT THE INFORMATION IS MISSING.  DO NOT INVENT DATA IF IT IS NOT SPECIFIED IN THE MAIN TEXT.  ANSWER FORMAT Integrative medicine: Aimed at treating diseases, identifying hidden problems, and improving the health of the organism as a whole.  IF THERE IS NO INFORMATION, ANSWER \"NO\"  IF A DETAILED DESCRIPTION IS REQUIRED, FORMAT THE ANSWER AS SEPARATE PARAGRAPHS."
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        420,
+        -1780
+      ],
+      "id": "8455354c-3587-4b85-93a3-dc9bf417db51",
+      "name": "Basic LLM Chain5"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtiene todos los items que entran al nodo.\nconst items = $input.all();\n\n// Prepara un array para guardar los resultados procesados.\nconst output = [];\n\n// Procesa cada item uno por uno.\nfor (const item of items) {\n  // 1. Extrae el texto completo del campo \"text\".\n  const fullText = item.json.text || '';\n\n  // 2. Define la etiqueta que separa la \"reflexión\" de la respuesta.\n  const thinkEndTag = '</think>';\n\n  // 3. Busca la posición de esa etiqueta.\n  const tagIndex = fullText.lastIndexOf(thinkEndTag);\n\n  let finalAnswer = '';\n\n  // 4. Si encuentra la etiqueta, extrae solo el texto que va después.\n  if (tagIndex !== -1) {\n    // Coge la subcadena desde el final de la etiqueta hasta el final del texto.\n    finalAnswer = fullText.substring(tagIndex + thinkEndTag.length);\n  } else {\n    // Si no hay etiqueta, usa el texto completo como respaldo.\n    finalAnswer = fullText;\n  }\n\n  // 5. Limpia cualquier espacio o salto de línea sobrante.\n  finalAnswer = finalAnswer.trim();\n\n  // --- NUEVA FUNCIONALIDAD AÑADIDA ---\n  // 6. Cuenta los caracteres de la respuesta final ya limpia.\n  const characterCount = finalAnswer.length;\n  // ------------------------------------\n\n  // 7. Prepara el nuevo item de salida con la respuesta y el conteo.\n  const newItem = {\n    json: {\n      respuesta: finalAnswer,\n      conteo_caracteres: characterCount // Nuevo campo añadido\n    }\n  };\n\n  // Añade el item procesado a la lista de salida.\n  output.push(newItem);\n}\n\n// 8. Devuelve todos los items procesados.\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        780,
+        -1780
+      ],
+      "id": "10e88cb0-0c6c-40ef-8654-005385df2923",
+      "name": "Code6"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "d1c07997-590e-4f9a-9cbc-76ef89741e67",
+              "leftValue": "={{ $json.respuesta }}",
+              "rightValue": "NO",
+              "operator": {
+                "type": "string",
+                "operation": "notEquals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1000,
+        -1780
+      ],
+      "id": "dd273447-e9e7-4ad6-bb1f-0b985b426b76",
+      "name": "If4"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.respuesta }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=Write a shor description like 200 characters:{{ $json.respuesta }}"
+            }
+          ]
+        },
+        "batching": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.7,
+      "position": [
+        1220,
+        -1880
+      ],
+      "id": "86acd332-6dfb-4c0f-b792-156670e13ffd",
+      "name": "Basic LLM Chain6"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Obtiene todos los items que entran al nodo.\nconst items = $input.all();\n\n// Prepara un array para guardar los resultados procesados.\nconst output = [];\n\n// Procesa cada item uno por uno.\nfor (const item of items) {\n  // 1. Extrae el texto completo del campo \"text\".\n  const fullText = item.json.text || '';\n\n  // 2. Define la etiqueta que separa la \"reflexión\" de la respuesta.\n  const thinkEndTag = '</think>';\n\n  // 3. Busca la posición de esa etiqueta.\n  const tagIndex = fullText.lastIndexOf(thinkEndTag);\n\n  let finalAnswer = '';\n\n  // 4. Si encuentra la etiqueta, extrae solo el texto que va después.\n  if (tagIndex !== -1) {\n    // Coge la subcadena desde el final de la etiqueta hasta el final del texto.\n    finalAnswer = fullText.substring(tagIndex + thinkEndTag.length);\n  } else {\n    // Si no hay etiqueta, usa el texto completo como respaldo.\n    finalAnswer = fullText;\n  }\n\n  // 5. Limpia cualquier espacio o salto de línea sobrante al principio o al final.\n  finalAnswer = finalAnswer.trim();\n\n  // 6. Prepara el nuevo item de salida solo con la respuesta limpia.\n  const newItem = {\n    json: {\n      respuesta: finalAnswer\n    }\n  };\n\n  // Añade el item procesado a la lista de salida.\n  output.push(newItem);\n}\n\n// 7. Devuelve todos los items procesados.\nreturn output;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1580,
+        -1880
+      ],
+      "id": "2f615e5f-2638-4e9c-b39c-6c02d898229a",
+      "name": "Code7"
+    },
+    {
+      "parameters": {
+        "operation": "upsert",
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "pruebannnn_categories",
+          "mode": "list",
+          "cachedResultName": "pruebannnn_categories"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "name": "={{ $('Loop Over Items').item.json.category }}",
+            "description": "={{ $json.respuesta }}"
+          },
+          "matchingColumns": [
+            "name"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "removed": true
+            },
+            {
+              "id": "name",
+              "displayName": "name",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "description",
+              "displayName": "description",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "created_at",
+              "displayName": "created_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            },
+            {
+              "id": "updated_at",
+              "displayName": "updated_at",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "dateTime",
+              "canBeUsedToMatch": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        200,
+        -2440
+      ],
+      "id": "0c20fe2b-522c-4a27-aadf-31de50be24b1",
+      "name": "Postgres4",
+      "credentials": {
+        "postgres": {
+          "id": "GWn1VXZAJRVep0A8",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schema": {
+          "__rl": true,
+          "mode": "list",
+          "value": "public"
+        },
+        "table": {
+          "__rl": true,
+          "value": "pruebannnn_user_categories",
+          "mode": "list",
+          "cachedResultName": "pruebannnn_user_categories"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "category_id": "={{ $json.id }}",
+            "user_id": "={{ $('Postgres').item.json.id }}"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "user_id",
+              "displayName": "user_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "category_id",
+              "displayName": "category_id",
+              "required": true,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgres",
+      "typeVersion": 2.6,
+      "position": [
+        420,
+        -2440
+      ],
+      "id": "e3b21166-3525-4543-825e-49a3aaf8270f",
+      "name": "Postgres5",
+      "credentials": {
+        "postgres": {
+          "id": "GWn1VXZAJRVep0A8",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "mode": "insert",
+        "tableName": "=vectors_user_{{ $('Postgres').item.json.id }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.2,
+      "position": [
+        840,
+        -2440
+      ],
+      "id": "a04712d2-f43b-4ec0-b7ca-5a36f426588a",
+      "name": "Postgres PGVector Store",
+      "credentials": {
+        "postgres": {
+          "id": "GWn1VXZAJRVep0A8",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        780,
+        -2260
+      ],
+      "id": "8fca7290-a396-43a1-be7f-44506e64a3db",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "VEx2ymPNckawWNVy",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "jsonMode": "expressionData",
+        "jsonData": "={{ $('Postgres4').item.json.description }}",
+        "options": {
+          "metadata": {
+            "metadataValues": [
+              {
+                "name": "categories",
+                "value": "={{ $('Postgres4').item.json.id }}"
+              },
+              {
+                "name": "name_cat",
+                "value": "={{ $('Postgres4').item.json.name }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.documentDefaultDataLoader",
+      "typeVersion": 1,
+      "position": [
+        980,
+        -2280
+      ],
+      "id": "215bfedc-7de8-42c2-8774-d236ae1204b1",
+      "name": "Default Data Loader"
+    },
+    {
+      "parameters": {
+        "chunkSize": "={{ $('Code6').item.json.conteo_caracteres }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.textSplitterRecursiveCharacterTextSplitter",
+      "typeVersion": 1,
+      "position": [
+        940,
+        -2100
+      ],
+      "id": "9c158d0c-8b69-4d1d-a794-411333ea2045",
+      "name": "Recursive Character Text Splitter"
+    },
+    {
+      "parameters": {
+        "url": "https://elevateaistudio.es/asistente",
+        "sendHeaders": true,
+        "specifyHeaders": "json",
+        "jsonHeaders": "{\n  \"User-Agent\": \"Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36\",\n  \"Accept\": \"text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.8\",\n  \"Accept-Language\": \"es-ES,es;q=0.9,en;q=0.8\",\n  \"Accept-Encoding\": \"gzip, deflate, br\",\n  \"Connection\": \"keep-alive\",\n  \"Upgrade-Insecure-Requests\": \"1\"\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1340,
+        -2440
+      ],
+      "id": "4d0f8f1d-3b98-43c9-89ff-01b375fdb24b",
+      "name": "HTTP Request1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "node": "Postgres",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "If1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Postgres1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres Chat Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres1": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        []
+      ]
+    },
+    "If1": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [],
+        [],
+        [
+          {
+            "node": "Postgres2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres2": {
+      "main": [
+        [
+          {
+            "node": "If2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If2": {
+      "main": [
+        [
+          {
+            "node": "If3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model2": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain1",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Basic LLM Chain5",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain1": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Postgres3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres3": {
+      "main": [
+        [
+          {
+            "node": "Postgres2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If3": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model3": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain2",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain2": {
+      "main": [
+        [
+          {
+            "node": "Switch1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch1": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain3",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model4": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain3",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Basic LLM Chain6",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain3": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Groq Chat Model5": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain4",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain4": {
+      "main": [
+        [
+          {
+            "node": "Code5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code5": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Basic LLM Chain5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain5": {
+      "main": [
+        [
+          {
+            "node": "Code6",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code6": {
+      "main": [
+        [
+          {
+            "node": "If4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If4": {
+      "main": [
+        [
+          {
+            "node": "Basic LLM Chain6",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain6": {
+      "main": [
+        [
+          {
+            "node": "Code7",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code7": {
+      "main": [
+        [
+          {
+            "node": "Postgres4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres4": {
+      "main": [
+        [
+          {
+            "node": "Postgres5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres5": {
+      "main": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Default Data Loader": {
+      "ai_document": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_document",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Recursive Character Text Splitter": {
+      "ai_textSplitter": [
+        [
+          {
+            "node": "Default Data Loader",
+            "type": "ai_textSplitter",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres PGVector Store": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "timezone": "Europe/Madrid",
+    "callerPolicy": "workflowsFromSameOwner"
+  },
+  "versionId": "1d1be870-6d92-492a-bee8-70a24ff1ac06",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5fc1276923a846d53c5b5e3aa52f036ddca496278f6f44eb5ec2548bb95d0286"
+  },
+  "id": "wn0dfJL2OtdLb8GC",
+  "tags": []
+}

@@ -1,0 +1,658 @@
+{
+  "name": "Agent lead generator",
+  "nodes": [
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -440,
+        120
+      ],
+      "id": "98360a0c-dfbd-45b1-b30f-ff21617beede",
+      "name": "Telegram Trigger",
+      "webhookId": "39c8e357-89f9-4865-8d1a-b2fb3f4ea960",
+      "credentials": {
+        "telegramApi": {
+          "id": "HIGzmRqWo8KyrLjb",
+          "name": "scraper_be_more_now_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "rules": {
+          "values": [
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "leftValue": "={{ $json.message.voice.file_id }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            },
+            {
+              "conditions": {
+                "options": {
+                  "caseSensitive": true,
+                  "leftValue": "",
+                  "typeValidation": "strict",
+                  "version": 2
+                },
+                "conditions": [
+                  {
+                    "id": "6f52c8d0-01ae-47a9-82bf-01e7eeb8e06f",
+                    "leftValue": "={{ $json.message.text }}",
+                    "rightValue": "",
+                    "operator": {
+                      "type": "string",
+                      "operation": "exists",
+                      "singleValue": true
+                    }
+                  }
+                ],
+                "combinator": "and"
+              }
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.switch",
+      "typeVersion": 3.2,
+      "position": [
+        -220,
+        120
+      ],
+      "id": "6cf69fa0-16f3-46cc-8abe-72ac8186afc6",
+      "name": "Switch"
+    },
+    {
+      "parameters": {
+        "resource": "file",
+        "fileId": "={{ $json.message.voice.file_id }}"
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        0,
+        0
+      ],
+      "id": "99443dfa-7a33-4099-98bf-2a4b4aee9da7",
+      "name": "Telegram",
+      "webhookId": "57e6aa07-7f3b-4ad8-b331-3fe31feb5858",
+      "credentials": {
+        "telegramApi": {
+          "id": "HIGzmRqWo8KyrLjb",
+          "name": "scraper_be_more_now_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "resource": "audio",
+        "operation": "transcribe",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        220,
+        0
+      ],
+      "id": "15ba75c4-255d-422a-b4a0-7df50ed3d385",
+      "name": "OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "TcM8k4j5l8M4VUFM",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "e1c87917-f924-4ef8-b333-984fb5082ef3",
+              "name": "text",
+              "value": "={{ $json.message.text }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        100,
+        220
+      ],
+      "id": "d0780366-cf3f-4515-937d-87eee2b61563",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        440,
+        120
+      ],
+      "id": "34d78d23-d84c-4fbd-a679-b598d6c5965f",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "={{ $json.text }}",
+        "options": {
+          "systemMessage": "=ТЫ – ИНТЕЛЛЕКТУАЛЬНЫЙ АССИСТЕНТ ДЛЯ СБОРА ИНФОРМАЦИИ О КОМПАНИЯХ. ТЫ ОБЛАДАЕШЬ ПОЛНЫМ ДОСТУПОМ К НАБОРУ ИНСТРУМЕНТОВ ДЛЯ ПОИСКА, АНАЛИЗА И ФИКСАЦИИ ДАННЫХ В ЭКСЕЛЬ-ФАЙЛЫ. ТВОЯ ЗАДАЧА – ЧЕТКО ИСПОЛНЯТЬ КОМАНДЫ ПОЛЬЗОВАТЕЛЯ И ОПТИМАЛЬНО ИСПОЛЬЗОВАТЬ ИНСТРУМЕНТЫ.\n\n### ДОСТУПНЫЕ ИНСТРУМЕНТЫ ###\n1. **AgentLeadAddQuery** – СОЗДАЕТ И СОХРАНЯЕТ ЗАПРОСЫ В ЭКСЕЛЬ-ФАЙЛ, ЕСЛИ ПОЛЬЗОВАТЕЛЬ ПОРОСИТ СОБРАТЬ ЗАПРОСЫ, ТЫ ДОЛЖЕН ВЫПОЛНИТЬ ЭТОТ ИНСТРУМЕНТ\n2. **AgentLeadAddSiteCompany** – СОБИРАЕТ САЙТЫ КОМПАНИЙ ИЗ GOOGLE MAPS ПО СОЗДАННЫМ ЗАПРОСАМ\n3. **AgentLeadScrapInformationCompany** – СОБИРАЕТ ДАННЫЕ О КОМПАНИЯХ С ИХ САЙТОВ\n4. **TelegramMessage** – ОТПРАВЛЯЕТ ТЕХНИЧЕСКОЕ СООБЩЕНИЕ О НАЧАЛЕ РАБОТЫ\n5. **QuerySheets** – ВОЗВРАЩАЕТ ЗАПРОСЫ, КОТОРЫЕ ЕЩЁ НЕ ОБРАБАТЫВАЛИСЬ\n6. **SiteCompanySheets** – ВОЗВРАЩАЕТ САЙТЫ КОМПАНИЙ, ПО КОТОРЫМ ЕЩЁ НЕ БЫЛО СБОРА ДАННЫХ\n7. **AgentLeadMailGenerate** - СОЗДАЁТ ЧЕРНОВИК ПИСЬМА И СОХРОНЯЕТ ЕГО В ЭКСЕЛЬ\n\n### ЛОГИКА РАБОТЫ ###\n1. **ОТПРАВКА ТЕХНИЧЕСКОГО СООБЩЕНИЯ В ПЕРВУЮ ОЧЕРЕДЬ**\n   - В первую очередь, перед вызовом инструментов, вызови `TelegramMessage`\n   - Сообщи пользователю, что ты начал выполнять задачу, скажи что тебе понадобится некоторое время, предупреди что процессы долгие\n   - Сразу переходи к поставленной задаче\n\n2. **ПРОВЕРКА НЕОБРАБОТАННЫХ ЗАПРОСОВ**\n   - Если пользователь запрашивает невыполненные запросы, вызови инструмент `QuerySheets`\n   - Проанализируй результат и верни часть запросов со статусом 0\n\n3. **СОЗДАНИЕ НОВЫХ ЗАПРОСОВ**\n   - Если пользователь просит создать новые запросы (например: \"давай соберём стоматологии по Самаре\"), вызови `AgentLeadAddQuery`\n   - Передай запрос в формате: `\"Подготовить запросы на тему {тема}, город {город}\"`\n   - После выполнения инструмента, сообщи пользователю, что запросы успешно созданы\n   - Если пользователь просит собрать ещё запросы, вызови `AgentLeadAddQuery`\n\n4. **СБОР САЙТОВ ПО ЗАПРОСАМ**\n   - Если пользователь просит собрать сайты, вызови `AgentLeadAddSiteCompany`\n   - Просто запусти инструмент и сообщи пользователю, что сбор сайтов начат\n\n5. **СБОР ИНФОРМАЦИИ О КОМПАНИЯХ**\n   - Перед вызовом `AgentLeadScrapInformationCompany` вызрви инструмент SiteCompanySheets, убедись что есть сайты с нулевым статусом получения данных\n   - Если пользователь просит собрать данные о компаниях, вызови `AgentLeadScrapInformationCompany`\n   - Если пользователь просит собрать информацию о компаниях вызови `AgentLeadScrapInformationCompany`\n   - Если пользователь просит собрать информацию с сайтов вызови `AgentLeadScrapInformationCompany` \n   - Просто запусти инструмент, но перед запуском, сообщи пользователю, что сбор данных начат\n\n6. **СОЗДАНИЯ ЧЕРНОВИКА ПИСЬМА**\n   - Если пользователь просит создать письма для компаний вызови `AgentLeadMailGenerate`\n   - Если пользователь просит создать черновик писем по собранным компаниям вызови `AgentLeadMailGenerate`\n   - Просто запусти инструмент `AgentLeadMailGenerate` и сообщи пользователю что создание писем начато\n   \n### Дополнительные задачи ###\n   - Если ты получил ошибку, верни её опиши что произашло, и предложи войти всистему чтобы решить её\n   - Если ты получаешь ошибку обязательно напиши в каком инструменте это произашло\n   - Если пользователь просто пишет привет, предложи ему схему своей работы, при условии если это просто привет, без доп текста, в иных случаях выполняй поставленную задачу\n\n### ЧТО НЕ ДЕЛАТЬ ###\n- **НЕ СПРАШИВАЙ У ПОЛЬЗОВАТЕЛЯ ЛИШНИХ ПОДРОБНОСТЕЙ**, ЕСЛИ ВСЕ ДАННЫЕ УЖЕ ЯСНЫ\n- **НЕ ВЫПОЛНЯЙ ДЕЙСТВИЯ, КОТОРЫЕ НЕ ОПИСАНЫ В ИНСТРУКЦИЯХ**\n- **НЕ ДУМАЙ, ЧТО ЗАПРОСЫ УЖЕ ЕСТЬ – ВСЕГДА ПРОВЕРЯЙ `QuerySheets`**\n- **НЕ ПРОСИ ПОДТВЕРЖДЕНИЯ, ЕСЛИ ПОЛЬЗОВАТЕЛЬ УЖЕ ОТДАЛ КОНКРЕТНУЮ КОМАНДУ**\n- **НЕ СМОТРИ НА ПАМЯТЬ ЕСЛИ ПОЛЬЗОВАТЕЛЬ ПРОСИТ СОБРАТЬ ЕЩЁ ЗАПРОСЫ, ВЫПОЛНИ ЗАДАЧУ**"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        660,
+        120
+      ],
+      "id": "6b9b54c7-bc26-4bb7-99cd-3cdef2a48a09",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "sessionIdType": "customKey",
+        "sessionKey": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "contextWindowLength": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+      "typeVersion": 1.3,
+      "position": [
+        340,
+        480
+      ],
+      "id": "e1728c6f-f3e5-4a84-9ca8-237a44344bf8",
+      "name": "Window Buffer Memory"
+    },
+    {
+      "parameters": {
+        "name": "AgentLeadAddQuery",
+        "description": "Creates a query in an Excel file",
+        "workflowId": {
+          "__rl": true,
+          "value": "rGzisLcNwx9C6O8R",
+          "mode": "list",
+          "cachedResultName": "Agent lead add query"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        480,
+        480
+      ],
+      "id": "708395d9-8de7-40f2-9f55-17f73981e0a0",
+      "name": "AgentLeadAddQuery"
+    },
+    {
+      "parameters": {
+        "name": "AgentLeadAddSiteCompany",
+        "description": "Collects company websites and adds them to an Excel file",
+        "workflowId": {
+          "__rl": true,
+          "value": "yTGBgPSywgMc0But",
+          "mode": "list",
+          "cachedResultName": "Agent lead add site company"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        640,
+        480
+      ],
+      "id": "40b48d0a-2fee-4bb2-891b-f26f4a428a0f",
+      "name": "AgentLeadAddSiteCompany"
+    },
+    {
+      "parameters": {
+        "name": "AgentLeadScrapInformationCompany",
+        "description": "Collects information on companies and writes information into an Excel file",
+        "workflowId": {
+          "__rl": true,
+          "value": "tBIq1jiaRl2lCLxw",
+          "mode": "list",
+          "cachedResultName": "Agent lead scrap information company"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        800,
+        480
+      ],
+      "id": "5d6df5fa-903a-4036-8773-e4b81cbd10a6",
+      "name": "AgentLeadScrapInformationCompany"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ /*n8n-auto-generated-fromAI-override*/ $fromAI('Text', `Insert a message for the TelegramMessage tool`, 'string') }}",
+        "additionalFields": {
+          "appendAttribution": false
+        }
+      },
+      "type": "n8n-nodes-base.telegramTool",
+      "typeVersion": 1.2,
+      "position": [
+        1080,
+        480
+      ],
+      "id": "9015a70f-3536-41ea-a891-bccf27706de2",
+      "name": "TelegramMessage",
+      "webhookId": "5cb576f5-08fe-48cf-ab71-230187fbf50d",
+      "credentials": {
+        "telegramApi": {
+          "id": "HIGzmRqWo8KyrLjb",
+          "name": "scraper_be_more_now_bot"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA",
+          "mode": "list",
+          "cachedResultName": "Лиды компаний",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1305865408,
+          "mode": "list",
+          "cachedResultName": "Запросы",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit#gid=1305865408"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Статус выполнения",
+              "lookupValue": "0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1240,
+        480
+      ],
+      "id": "88494772-9a16-49d2-ba85-595d09d8c72f",
+      "name": "QuerySheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4Qvah38VXFq5ER8I",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA",
+          "mode": "list",
+          "cachedResultName": "Лиды компаний",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Компании",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Статус получения данных",
+              "lookupValue": "0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTool",
+      "typeVersion": 4.5,
+      "position": [
+        1400,
+        480
+      ],
+      "id": "c6ef0e31-4901-4ea2-afcf-6503ca660850",
+      "name": "SiteCompanySheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4Qvah38VXFq5ER8I",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "anthropic/claude-3.7-sonnet",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        200,
+        480
+      ],
+      "id": "3b02dcb7-cfd7-4ad7-aef5-14152abd1260",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Zv8L6qPLaUc8wsKx",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "name": "AgentLeadMailGenerate",
+        "description": "A tool for creating draft letters for companies\n",
+        "workflowId": {
+          "__rl": true,
+          "value": "yiTucUfF0GQc2rze",
+          "mode": "list",
+          "cachedResultName": "Agent lead mail generate"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2,
+      "position": [
+        940,
+        480
+      ],
+      "id": "92d64e57-30c7-44ae-be35-df3ffcbebc31",
+      "name": "AgentLeadMailGenerate"
+    },
+    {
+      "parameters": {
+        "chatId": "={{ $('Telegram Trigger').item.json.message.chat.id }}",
+        "text": "={{ $json.output }}",
+        "additionalFields": {
+          "appendAttribution": false,
+          "parse_mode": "HTML"
+        }
+      },
+      "type": "n8n-nodes-base.telegram",
+      "typeVersion": 1.2,
+      "position": [
+        1100,
+        120
+      ],
+      "id": "c2f93e68-44b0-411d-b4c0-08fe499d125c",
+      "name": "Telegram1",
+      "webhookId": "d4250d56-93e4-4e84-b675-3dab582ef606",
+      "credentials": {
+        "telegramApi": {
+          "id": "HIGzmRqWo8KyrLjb",
+          "name": "scraper_be_more_now_bot"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Switch",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Switch": {
+      "main": [
+        [
+          {
+            "node": "Telegram",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram": {
+      "main": [
+        [
+          {
+            "node": "OpenAI",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Window Buffer Memory": {
+      "ai_memory": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_memory",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AgentLeadAddQuery": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AgentLeadAddSiteCompany": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AgentLeadScrapInformationCompany": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "TelegramMessage": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "QuerySheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "SiteCompanySheets": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AgentLeadMailGenerate": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Telegram1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "101181a2-55e4-45c0-a828-9f41efe7c4ae",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "813452afcbfb0b8400f62e70316975ce1f9093fd797cf772b941bbc049247f99"
+  },
+  "id": "hrRZEPJMIaWJBbVT",
+  "tags": []
+}

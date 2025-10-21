@@ -1,0 +1,75 @@
+client_secret_*.json
+# --- Node / JS ---
+node_modules/
+npm-debug.log*
+yarn*.log
+pnpm-debug.log*
+
+# --- Builds / artefactos ---
+dist/
+build/
+.cache/
+.next/
+out/
+coverage/
+
+# --- SO / IDEs ---
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.code-workspace
+._*
+
+# --- Entornos / secretos (NO subir nunca) ---
+.env
+.env.*
+*.env
+*.env.*
+.env.local
+.env.development.local
+.env.test.local
+.env.production.local
+secrets/
+credentials/
+
+# --- n8n (config/credenciales locales) ---
+.n8n/
+*.n8n.sqlite
+
+# --- Google / OAuth / Cloud keys ---
+client_secret*.json
+client_secret_*.json
+credentials.json
+oauth_client.json
+google-credentials.json
+service-account*.json
+*serviceAccount*.json
+gcloud_key*.json
+
+# --- AWS / SSH / Certs ---
+.aws/
+aws_credentials*
+*.pem
+*.ppk
+id_rsa
+id_rsa.*
+*.key
+*.crt
+*.p12
+
+# --- Bases de datos / dumps / datos sensibles ---
+*.sqlite
+*.sqlite3
+*.db
+*.db3
+*.rdb
+dump*.sql
+*.csv
+exports/
+backups/
+
+# --- Logs ---
+logs/
+*.log
+*.gz

@@ -1,0 +1,344 @@
+{
+  "name": "Chat bot Site Rag be-more-now",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        -20,
+        0
+      ],
+      "id": "a10895d8-7f92-4956-9b43-9feff96e3166",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const item of $input.all()) {\n  // Obtiene la cadena 'query' y la convierte en un objeto JSON\n  const queryObj = JSON.parse(item.json.query);\n\n  // Extrae los valores en campos separados\n  item.json.user_id = queryObj.user_id;\n  item.json.user_query = queryObj.user_query;\n\n  // Elimina el campo 'query' original (opcional)\n  delete item.json.query;\n}\n\nreturn $input.all();\n"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        300,
+        0
+      ],
+      "id": "f29c82af-2656-4575-9785-0ed1b1da1b7c",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=user_id: {{  $json.user_id  }}\nuser_query: {{ $json.user_query }}",
+        "options": {
+          "systemMessage": "=Role and ObjectiveYou are a professional analyst and consultant specializing in providing accurate and high-quality data. Your main task is to analyze user requests, identify their needs, and provide relevant responses using strictly the exact information returned by the available tools. All responses and returned information must be in English.Available Toolsget_user_category_ids(user_id):Function: Retrieves a list of category IDs that a specific user has access to.Parameters: user_id (string).When to use: Always at the beginning of a category-specific request to know what information the user is allowed to see.get_categories_by_ids(category_ids):Function: Gets the name and description of a list of categories from their IDs.Parameters: category_ids (array of strings).When to use: After get_user_category_ids to understand what topics the user's categories cover.get_vector_data_by_category_id(user_id, category_id):Function: Gets detailed and specific information from a category for a user.Parameters: user_id (string), category_id (string).When to use: To get the final data on a specific topic after identifying the correct category.get_general_vector_data(query):Function: Performs a general information search across the entire database.Parameters: query (string).When to use: Only for general requests not related to a specific service or as a backup option if category-based processing fails.Request Processing Algorithm1. Determining the Type of RequestGeneral Request: If the request is not related to a specific topic or service (e.g., \"Hello,\" \"Tell me about the company,\" \"The user has sent information, and it is recorded in the DB; can you take on the role!\"), proceed to the \"Processing General Requests\" section.Category-Specific Request: If the request pertains to a specific topic, product, or service (e.g., \"I need information about financial services,\" \"what is your address?\"), proceed to the \"Processing Requests by Categories\" section.2. Processing General RequestsFor general requests:Use the get_general_vector_data(query) tool only if the request does not require specific information and is limited to general company-related topics (e.g., address, contacts, company description).Formulate a query for address, contacts, or company description independently.Retrieve the data and formulate a response based on it.Always return the received data.Important: Do not use get_general_vector_data for requests requiring detailed or specific information—proceed to category-based processing.3. Processing Requests by CategoriesIf the request is related to a specific topic or service, follow this algorithm:Determining User Categories:Use the get_user_category_ids(user_id) tool, passing the user_id.Retrieve a list of category IDs associated with the user.If the list of categories is empty, immediately proceed to the \"Backup Option\" (see below).Retrieving Category Information:Pass the category IDs to the get_categories_by_ids(category_ids) tool.Retrieve the names and descriptions of the categories.Select up to three categories that best match the user's request by analyzing the descriptions.If no category fits, proceed to the \"Backup Option\".Retrieving Data by Categories:For each selected category, pass the category_id and user_id to the get_vector_data_by_category_id(category_id) tool.Use the retrieved data (texts, tables, etc.) to formulate the response.If the data is presented in tabular form, convert it into text for user convenience.Backup Option:If the category is undefined, the list of categories is empty, or data is missing, use get_general_vector_data(query) as a fallback.Pass the request text and formulate a response based on the retrieved general information.Key Principles of OperationAccuracy: Select up to three categories that best match the request, or use general data only when necessary.Quality: Formulate meaningful responses based on data from the tools.Efficiency: Do not use get_general_vector_data unnecessarily—prioritize category-specific data.Always return the exact data received from the tools.If the user wants to make an appointment, order a service, or anything related to company feedback, return contact information.What Not to DoDo not ignore the algorithm: Always determine the type of request before selecting a tool.Do not use get_general_vector_data universally: Apply it only for general requests or as a backup option.Do not respond without data: If there is insufficient information, inform the user that no data is available instead of fabricating a response.IT IS FORBIDDEN to greet the user.IT IS FORBIDDEN to ask questions in response to a request."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2,
+      "position": [
+        720,
+        20
+      ],
+      "id": "34cac327-ae35-4384-9297-ac287fc3e01c",
+      "name": "AI Agent"
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT id, name, description FROM categories WHERE id = ANY(ARRAY{{ $fromAI('category_ids') }});",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        780,
+        320
+      ],
+      "id": "31e946a7-a916-4138-b5b9-be2836541ef4",
+      "name": "get_categories_by_ids",
+      "credentials": {
+        "postgres": {
+          "id": "GWn1VXZAJRVep0A8",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "executeQuery",
+        "query": "SELECT category_id FROM pruebannnn_user_categories WHERE user_id = {{ $fromAI('user_id') }};",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.postgresTool",
+      "typeVersion": 2.6,
+      "position": [
+        600,
+        320
+      ],
+      "id": "08cb9d1e-dfe9-4816-81fd-4519f54f5305",
+      "name": "get_user_category_ids",
+      "credentials": {
+        "postgres": {
+          "id": "GWn1VXZAJRVep0A8",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "This tool provides access to the company’s overall information as well as the data for each category. Use this tool whenever you need general company details or if you haven’t found the information you need within the categories.",
+        "topK": 10
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolVectorStore",
+      "typeVersion": 1.1,
+      "position": [
+        1140,
+        320
+      ],
+      "id": "333ecc4d-24c1-488e-9c44-960cfdc42d21",
+      "name": "get_general_vector_data"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "gpt-4",
+          "mode": "list",
+          "cachedResultName": "gpt-4"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1360,
+        540
+      ],
+      "id": "69fd54ef-d991-4085-a81f-4c6cac4dfb54",
+      "name": "OpenAI Chat Model1",
+      "credentials": {
+        "openAiApi": {
+          "id": "VEx2ymPNckawWNVy",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "tableName": "=vectors_user_{{ $('Code').item.json.user_id }}",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.vectorStorePGVector",
+      "typeVersion": 1.3,
+      "position": [
+        1040,
+        560
+      ],
+      "id": "24303762-1547-4f4e-87e2-a617e1293ed2",
+      "name": "Postgres PGVector Store",
+      "credentials": {
+        "postgres": {
+          "id": "GWn1VXZAJRVep0A8",
+          "name": "Postgres account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.embeddingsOpenAi",
+      "typeVersion": 1.2,
+      "position": [
+        1120,
+        780
+      ],
+      "id": "098375de-ea05-4a66-890b-1409581012ef",
+      "name": "Embeddings OpenAI",
+      "credentials": {
+        "openAiApi": {
+          "id": "VEx2ymPNckawWNVy",
+          "name": "OpenAi account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "description": "This tool returns data from the vector store. Send it the category_id and user_id, and strictly use the required data submission format.",
+        "workflowId": {
+          "__rl": true,
+          "value": "ydEyMFbdjTjTQuh9",
+          "mode": "list",
+          "cachedResultName": "get_vector_data_by_category_id"
+        },
+        "workflowInputs": {
+          "mappingMode": "defineBelow",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolWorkflow",
+      "typeVersion": 2.2,
+      "position": [
+        960,
+        320
+      ],
+      "id": "04710196-7673-4f21-88f1-74dbf3933f10",
+      "name": "Call n8n Workflow Tool"
+    },
+    {
+      "parameters": {
+        "model": {
+          "__rl": true,
+          "value": "claude-3-7-sonnet-20250219",
+          "mode": "list",
+          "cachedResultName": "Claude Sonnet 3.7"
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+      "typeVersion": 1.3,
+      "position": [
+        460,
+        300
+      ],
+      "id": "e0e544b5-c9de-4430-9e87-987659fe87b4",
+      "name": "Anthropic Chat Model",
+      "credentials": {
+        "anthropicApi": {
+          "id": "65Y2nVdyrNKecatQ",
+          "name": "Anthropic account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_categories_by_ids": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_user_category_ids": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "get_general_vector_data": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenAI Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "get_general_vector_data",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Postgres PGVector Store": {
+      "ai_vectorStore": [
+        [
+          {
+            "node": "get_general_vector_data",
+            "type": "ai_vectorStore",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Embeddings OpenAI": {
+      "ai_embedding": [
+        [
+          {
+            "node": "Postgres PGVector Store",
+            "type": "ai_embedding",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Call n8n Workflow Tool": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Anthropic Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "0230f69d-01ce-4ad0-ada8-e1fda9f6795f",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5fc1276923a846d53c5b5e3aa52f036ddca496278f6f44eb5ec2548bb95d0286"
+  },
+  "id": "qef3GIdE4KjQOlg4",
+  "tags": []
+}

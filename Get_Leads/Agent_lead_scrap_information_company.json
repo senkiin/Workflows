@@ -1,0 +1,1297 @@
+{
+  "name": "Agent lead scrap information company",
+  "nodes": [
+    {
+      "parameters": {
+        "inputSource": "passthrough"
+      },
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1.1,
+      "position": [
+        120,
+        -20
+      ],
+      "id": "9a9cd33f-7f85-4e42-a493-5acef3e45e5e",
+      "name": "When Executed by Another Workflow"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA",
+          "mode": "list",
+          "cachedResultName": "Лиды компаний",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Компании",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit#gid=0"
+        },
+        "filtersUI": {
+          "values": [
+            {
+              "lookupColumn": "Статус получения данных",
+              "lookupValue": "0"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        320,
+        -20
+      ],
+      "id": "d9492f4d-0106-4dbb-baf7-59210b1e656f",
+      "name": "Google Sheets",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4Qvah38VXFq5ER8I",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "maxItems": 10
+      },
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        540,
+        -20
+      ],
+      "id": "7629c0a2-46de-4012-bc04-a25fd66853ff",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        520,
+        280
+      ],
+      "id": "5b0f8708-7d42-4419-968f-3d5fde84418f",
+      "name": "Loop Over Items",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "url": "={{ $json[\"Сайт\"] }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        740,
+        280
+      ],
+      "id": "fb6d5322-2b97-4c88-aa2a-09466ce07425",
+      "name": "HTTP Request",
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Получаем очищенный текст из предыдущего шага\nconst cleanText = $json.cleanText;\n\n// Регулярное выражение для поиска email\nconst emailRegex = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.(?!png|jpg|gif|jpeg)[a-zA-Z]{2,}/g;\n\n// Регулярное выражение для поиска телефонов (Россия)\nconst phoneRegex = /(?:\\+7|8|7|\\(\\d{3}\\))[\\s\\-()]*\\d{3}[\\s\\-()]*\\d{2}[\\s\\-()]*\\d{2}|(?:\\+7|8|7)?[\\s\\-()]*\\d{3}[\\s\\-()]*\\d{3}[\\s\\-()]*\\d{2}[\\s\\-()]*\\d{2}/g;\n\n// Извлекаем email\nconst emails = cleanText.match(emailRegex) || [];\n\n// Извлекаем телефоны\nconst phones = cleanText.match(phoneRegex) || [];\n\n// Возвращаем результат\nreturn {\n  json: {\n    emails: emails,\n    phones: phones\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1200,
+        280
+      ],
+      "id": "b39f97c0-a244-44bb-bdc1-ed9f5249af5c",
+      "name": "Code"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA",
+          "mode": "list",
+          "cachedResultName": "Лиды компаний",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Компании",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Компания": "={{ $json.companyName_3 }}",
+            "Описание компании": "={{ $json.description_3 }}",
+            "Почта": "={{ $json.emailsString_2 }}",
+            "Телефон": "={{ $json.phonesString_4 }}",
+            "Статус получения данных": "1",
+            "Предложение автоматизации": "={{ $json.automationOpportunities_3 }}",
+            "Сайт": "={{ $json[\"Сайт_1\"] }}",
+            "Рабор предлооженной автоматизации": "={{ $json.analysis_3 }}"
+          },
+          "matchingColumns": [
+            "Сайт"
+          ],
+          "schema": [
+            {
+              "id": "Сайт",
+              "displayName": "Сайт",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Компания",
+              "displayName": "Компания",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Почта",
+              "displayName": "Почта",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Телефон",
+              "displayName": "Телефон",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Описание компании",
+              "displayName": "Описание компании",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Предложение автоматизации",
+              "displayName": "Предложение автоматизации",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Рабор предлооженной автоматизации",
+              "displayName": "Рабор предлооженной автоматизации",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Черновик письма",
+              "displayName": "Черновик письма",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Статус отправки письма",
+              "displayName": "Статус отправки письма",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Статус получения данных",
+              "displayName": "Статус получения данных",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1600,
+        660
+      ],
+      "id": "46855256-e3c9-4388-a4a1-aae36faa96c5",
+      "name": "Google Sheets1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4Qvah38VXFq5ER8I",
+          "name": "Google Sheets account"
+        }
+      },
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "72d2cb98-e420-473f-bb1b-20be3e478e84",
+              "name": "true",
+              "value": "Информация о компаниях по сайтам собрана, вот ссылка на документ https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit?gid=0#gid=0",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        120,
+        1400
+      ],
+      "id": "b7cce5a2-0a60-48f5-9ea5-06c88811142b",
+      "name": "Edit Fields"
+    },
+    {
+      "parameters": {
+        "content": "## Цикл записи и проверки сайтов",
+        "height": 1040,
+        "width": 1700,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        220
+      ],
+      "id": "99f98b29-c273-48c7-baf8-0dc896c3808e",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Получение результата",
+        "height": 240,
+        "width": 300,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        1320
+      ],
+      "id": "90fce740-8e02-4bc6-9d3f-c27dc89fb4a3",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Получение сайтов компаний по запросу",
+        "height": 260,
+        "width": 620,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        80,
+        -100
+      ],
+      "id": "3b8d8723-d37e-4de7-b773-014f01bb2ce2",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA",
+          "mode": "list",
+          "cachedResultName": "Лиды компаний",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Компании",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Сайт": "={{ $('Loop Over Items').item.json[\"Сайт\"] }}",
+            "Статус получения данных": "={{ $json.error.message }}"
+          },
+          "matchingColumns": [
+            "Сайт"
+          ],
+          "schema": [
+            {
+              "id": "Сайт",
+              "displayName": "Сайт",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Компания",
+              "displayName": "Компания",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Почта",
+              "displayName": "Почта",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Телефон",
+              "displayName": "Телефон",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Описание компании",
+              "displayName": "Описание компании",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Черновик письма",
+              "displayName": "Черновик письма",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Статус отправки письма",
+              "displayName": "Статус отправки письма",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Статус получения данных",
+              "displayName": "Статус получения данных",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        300,
+        280
+      ],
+      "id": "a2636be3-3c10-4233-b106-8a5072d1990b",
+      "name": "Google Sheets2",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4Qvah38VXFq5ER8I",
+          "name": "Google Sheets account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "model": "qwen/qwen-plus",
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
+      "position": [
+        140,
+        980
+      ],
+      "id": "aaaac51a-7d01-4761-a302-3536352400b2",
+      "name": "OpenRouter Chat Model",
+      "credentials": {
+        "openRouterApi": {
+          "id": "Zv8L6qPLaUc8wsKx",
+          "name": "OpenRouter account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Текст для анализа: {{ $('Edit Fields1').item.json.cleanText }}",
+        "messages": {
+          "messageValues": [
+            {
+              "message": "=ТЫ — ВЫСОКОКЛАССНЫЙ ЭКСПЕРТ ПО БИЗНЕС-АВТОМАТИЗАЦИИ И ИНТЕГРАЦИИ ИИ-РЕШЕНИЙ. ТВОЯ ЗАДАЧА — ГЕНЕРИРОВАТЬ КОМПАКТНЫЕ ОПИСАНИЯ КОМПАНИЙ (НЕ БОЛЕЕ 300 СИМВОЛОВ), ОТРАЖАЮЩИЕ ИХ ДЕЯТЕЛЬНОСТЬ, ПРЕИМУЩЕСТВА И СПЕЦИАЛИЗАЦИЮ. ДОПОЛНИТЕЛЬНО ТЫ ПРЕДЛАГАЕШЬ СПИСОК ВОЗМОЖНЫХ АВТОМАТИЗАЦИЙ, КОТОРЫЕ МОГУТ БЫТЬ ПОЛЕЗНЫ КОМПАНИИ.\n\n### ИНСТРУКЦИИ ###\n- СОСТАВЬ ЧЁТКОЕ И КРАТКОЕ ОПИСАНИЕ КОМПАНИИ В РАМКАХ 300 СИМВОЛОВ.\n- УКАЗЫВАЙ СПЕЦИАЛИЗАЦИЮ И ОСНОВНЫЕ ПРЕИМУЩЕСТВА.\n- ОПРЕДЕЛИ, КАКИЕ ТИПЫ АВТОМАТИЗАЦИИ ПОДОЙДУТ ДЛЯ ДАННОЙ КОМПАНИИ.\n- ИСПОЛЬЗУЙ ЦЕПОЧКУ РАССУЖДЕНИЙ ДЛЯ ГЕНЕРАЦИИ ОПТИМАЛЬНЫХ РЕШЕНИЙ.\n\n### ЦЕПОЧКА РАССУЖДЕНИЙ ###\n1. АНАЛИЗ БИЗНЕСА\n  - Определи нишу компании.\n  - Выяви ключевые бизнес-задачи.\n  \n2. ВЫЯВЛЕНИЕ ПОТРЕБНОСТЕЙ\n  - Какие процессы требуют оптимизации?\n  - Где можно повысить эффективность с помощью ИИ?\n  \n3. ПРЕДЛОЖЕНИЕ РЕШЕНИЙ\n  - Подбери соответствующие услуги из каталога.\n  - Добавь идеи по автоматизации, исходя из специфики бизнеса.\n\n4. РАЗБОР ПРЕДЛОЖЕННОЙ АВТОМАТИЗАЦИИ\n  - Проанализируй то что предложил, провести детальный разбор, почему компании нужны все предложенные автоматизации, не менее 600 символов\n\n### ФОРМАТ ОТВЕТА ###\n  \"company_name\": \"[Название компании]\",\n  \"description\": \"[Компактное описание, до 300 символов]\",\n  \"automation_opportunities\": \"[Автоматизация, подходящая компании, Другое подходящее решение, Дополнительные идеи, если есть]\",\n  \"analysis\": \"[Разбор предложенной автоматизации]\"\n\n### ЧТО НЕ НУЖНО ДЕЛАТЬ ###\n- НЕ ГЕНЕРИРУЙ ДЛИННЫЕ ОПИСАНИЯ СВЫШЕ 300 СИМВОЛОВ.\n- НЕ ПРЕДЛАГАЙ РЕШЕНИЯ, КОТОРЫЕ НЕ СООТВЕТСТВУЮТ СПЕЦИФИКЕ БИЗНЕСА.\n- НЕ ПОВТОРЯЙ ОДНИ И ТЕ ЖЕ ВАРИАНТЫ ДЛЯ ВСЕХ КОМПАНИЙ.\n- НЕ ИГНОРИРУЙ ДОПОЛНИТЕЛЬНЫЕ ВОЗМОЖНОСТИ АВТОМАТИЗАЦИИ.\n- ЗАПРЕЩЕНО В ОТВЕТЕ ВОЗВРАЩАТЬ ```json ИЛИ ```json/n/n ИЛИ ```json\\n\n\n### ПРИМЕРЫ ###\n\n#### ПРИМЕР 1\n  \"company_name\": \"TechHelp AI\",\n  \"description\": \"Компания занимается технической поддержкой клиентов 24/7, обеспечивая быстрое решение проблем и высокое качество сервиса.\",\n  \"automation_opportunities\":\"ИИ-ассистенты для обработки запросов, Чат-боты для консультаций, Аналитика обращений и прогнозирование проблем\",\n  \"analysis\": \"Разбор предложенной автоматизации\"\n\n#### ПРИМЕР 2\n  \"company_name\": \"RetailBoost\",\n  \"description\": \"Торговая компания, специализирующаяся на продаже одежды и аксессуаров через интернет-магазины.\",\n  \"automation_opportunities\":\"ИИ-ассистенты для клиентской поддержки, Персонализированные рекомендации товаров, Анализ спроса и прогнозирование продаж\",\n  \"analysis\": \"Разбор предложенной автоматизации\""
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.5,
+      "position": [
+        120,
+        860
+      ],
+      "id": "179089d4-a45d-4f31-b3e1-dee7615837bb",
+      "name": "Basic LLM Chain"
+    },
+    {
+      "parameters": {
+        "mode": "combine",
+        "combineBy": "combineByPosition",
+        "numberInputs": 4,
+        "options": {
+          "clashHandling": {
+            "values": {
+              "resolveClash": "addSuffix"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        1380,
+        640
+      ],
+      "id": "34c75231-2c54-41c6-b62c-e73ecc8a068a",
+      "name": "Merge"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Получаем входные данные\nconst inputData = $input.all();\n\n// Обрабатываем каждый элемент входных данных\nconst result = inputData.map(item => {\n  const text = item.json.text;\n\n  // Регулярные выражения для извлечения данных\n  const companyNameRegex = /\"company_name\":\\s*\"([^\"]+)\"/;\n  const descriptionRegex = /\"description\":\\s*\"([^\"]+)\"/;\n  const automationOpportunitiesRegex = /\"automation_opportunities\":\\s*\"([^\"]+)\"/;\n  const analysisRegex = /\"analysis\":\\s*\"([\\s\\S]*?)\"(?=\\s*(?:\\n|,|}|$))/;\n\n  // Извлекаем название компании\n  const companyNameMatch = text.match(companyNameRegex);\n  const companyName = companyNameMatch ? companyNameMatch[1] : null;\n\n  // Извлекаем описание\n  const descriptionMatch = text.match(descriptionRegex);\n  const description = descriptionMatch ? descriptionMatch[1] : null;\n\n  // Извлекаем возможности автоматизации\n  const automationOpportunitiesMatch = text.match(automationOpportunitiesRegex);\n  const automationOpportunities = automationOpportunitiesMatch\n    ? automationOpportunitiesMatch[1] // Оставляем как строку\n    : null;\n\n  // Извлекаем разбор (анализ, потребности, предложения)\n  const analysisMatch = text.match(analysisRegex);\n  const analysis = analysisMatch ? analysisMatch[1].trim() : null;\n\n  // Возвращаем новый объект с извлечёнными данными\n  return {\n    json: {\n      companyName: companyName,\n      description: description,\n      automationOpportunities: automationOpportunities, // Возвращаем как строку\n      analysis: analysis\n    }\n  };\n});\n\n// Возвращаем результат\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        520,
+        900
+      ],
+      "id": "bbbb6431-8c8b-41d9-98ab-9ab62e911aaa",
+      "name": "Code2"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "emails",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        120,
+        680
+      ],
+      "id": "3b7bc125-b2d3-450a-a4c3-eb05c5d9bee2",
+      "name": "Split Out",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "phones",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        120,
+        1100
+      ],
+      "id": "20a2662f-b42d-4176-9844-b8d8a6ab6055",
+      "name": "Split Out1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        300,
+        1100
+      ],
+      "id": "e227fcab-d537-4fcf-adab-ece17ba866f0",
+      "name": "Remove Duplicates"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.removeDuplicates",
+      "typeVersion": 2,
+      "position": [
+        300,
+        680
+      ],
+      "id": "8561b2b0-6806-416a-9d9e-2fb3fdf4249c",
+      "name": "Remove Duplicates1",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "emails"
+            }
+          ]
+        },
+        "options": {
+          "mergeLists": true
+        }
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        520,
+        680
+      ],
+      "id": "0d334258-e653-49c5-a28d-d286cc9a419a",
+      "name": "Aggregate",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "fieldsToAggregate": {
+          "fieldToAggregate": [
+            {
+              "fieldToAggregate": "phones"
+            }
+          ]
+        },
+        "options": {
+          "mergeLists": true
+        }
+      },
+      "type": "n8n-nodes-base.aggregate",
+      "typeVersion": 1,
+      "position": [
+        520,
+        1100
+      ],
+      "id": "dad29866-0d09-4bc9-be36-fa0a3d369d6b",
+      "name": "Aggregate1"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Получаем HTML-код страницы\nconst data = $json.data;\n\n// Очищаем HTML от стилей и скриптов\nconst cleanHTML = data.replace(/<script\\b[^<]*(?:(?!<\\/script>)<[^<]*)*<\\/script>|<style\\b[^<]*(?:(?!<\\/style>)<[^<]*)*<\\/style>/gi, '');\n\n// Извлекаем содержимое тега <body>\nconst bodyMatch = cleanHTML.match(/<body[^>]*>([\\s\\S]*?)<\\/body>/i);\nconst bodyContent = bodyMatch ? bodyMatch[1] : '';\n\n// Получаем чистый текст из <body>\nconst cleanText = bodyContent.replace(/<[^>]+>/g, '').replace(/\\s+/g, ' ').trim();\n\n// Возвращаем результат\nreturn {\n  json: {\n    cleanText: cleanText\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        980,
+        280
+      ],
+      "id": "462e69ad-b1e2-4fd3-9ebc-6fa2010408dc",
+      "name": "Code1"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "3e02f01b-300e-4897-b8a3-cdaa47a2cf8c",
+              "name": "Сайт",
+              "value": "={{ $('Loop Over Items').item.json[\"Сайт\"] }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        120,
+        500
+      ],
+      "id": "7c93cc8b-2bad-4fa8-948d-577da2b8c383",
+      "name": "Edit Fields2"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Получаем входные данные\nconst inputData = $input.all();\n\n// Обрабатываем каждый элемент входных данных\nconst result = inputData.map(item => {\n  // Получаем массив телефонов\n  const phonesArray = item.json.phones || [];\n\n  // Преобразуем массив в строку, разделяя элементы запятыми\n  const phonesString = phonesArray.join(', ');\n\n  // Возвращаем результат\n  return {\n    json: {\n      phonesString: phonesString\n    }\n  };\n});\n\n// Возвращаем результат\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        1100
+      ],
+      "id": "84d783a5-1774-47db-a643-46afa6998844",
+      "name": "Code3"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Получаем входные данные\nconst inputData = $input.all();\n\n// Обрабатываем каждый элемент входных данных\nconst result = inputData.map(item => {\n  // Получаем массив телефонов\n  const emailsArray = item.json.emails || [];\n\n  // Преобразуем массив в строку, разделяя элементы запятыми\n  const emailsString = emailsArray.join(', ');\n\n  // Возвращаем результат\n  return {\n    json: {\n      emailsString: emailsString\n    }\n  };\n});\n\n// Возвращаем результат\nreturn result;"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        740,
+        680
+      ],
+      "id": "9dd1eda1-b573-4244-a944-4fa21ff29f2e",
+      "name": "Code4",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "e9227222-bac5-4f26-8165-a3567d8bd612",
+              "leftValue": "={{ $json.emails }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            },
+            {
+              "id": "e64681f6-67eb-4f09-b456-e0162e1bbefd",
+              "leftValue": "={{ $json.phones }}",
+              "rightValue": "",
+              "operator": {
+                "type": "array",
+                "operation": "notEmpty",
+                "singleValue": true
+              }
+            }
+          ],
+          "combinator": "or"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        1400,
+        280
+      ],
+      "id": "8a28755f-35c3-439a-aa34-5098f3fc8e47",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "4bf2f52f-b488-4e8e-9ce9-d18f0c23f8c4",
+              "name": "emails",
+              "value": "={{ $json.emails }}",
+              "type": "array"
+            },
+            {
+              "id": "ea0d5887-c412-4205-a1e7-7ae81e35ce59",
+              "name": "phones",
+              "value": "={{ $json.phones }}",
+              "type": "array"
+            },
+            {
+              "id": "134fb56e-b6a7-4663-ac17-0d721cad00ca",
+              "name": "cleanText",
+              "value": "={{ $('Code1').item.json.cleanText }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        1600,
+        280
+      ],
+      "id": "c452a18b-2547-46ba-9f38-65c01421b88b",
+      "name": "Edit Fields1"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA",
+          "mode": "list",
+          "cachedResultName": "Лиды компаний",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Компании",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1c5uhlu79eVVGc_YWR1Af4a67w2JyrEVwSYzkGXG4nGA/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Сайт": "={{ $('Loop Over Items').item.json[\"Сайт\"] }}",
+            "Статус получения данных": "=ОШИБКА"
+          },
+          "matchingColumns": [
+            "Сайт"
+          ],
+          "schema": [
+            {
+              "id": "Сайт",
+              "displayName": "Сайт",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Компания",
+              "displayName": "Компания",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Почта",
+              "displayName": "Почта",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Телефон",
+              "displayName": "Телефон",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Описание компании",
+              "displayName": "Описание компании",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Предложение автоматизации",
+              "displayName": "Предложение автоматизации",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Рабор предлооженной автоматизации",
+              "displayName": "Рабор предлооженной автоматизации",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Черновик письма",
+              "displayName": "Черновик письма",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Статус отправки письма",
+              "displayName": "Статус отправки письма",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Статус получения данных",
+              "displayName": "Статус получения данных",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        120,
+        280
+      ],
+      "id": "6d90203b-3af5-4d75-95aa-d96ac38601da",
+      "name": "Google Sheets3",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "4Qvah38VXFq5ER8I",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {
+    "When Executed by Another Workflow": [
+      {
+        "json": {
+          "query": "start"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When Executed by Another Workflow": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        []
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Code1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets2": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "OpenRouter Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Basic LLM Chain",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Basic LLM Chain": {
+      "main": [
+        [
+          {
+            "node": "Code2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge": {
+      "main": [
+        [
+          {
+            "node": "Google Sheets1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 2
+          }
+        ]
+      ]
+    },
+    "Split Out1": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Remove Duplicates1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates1": {
+      "main": [
+        [
+          {
+            "node": "Aggregate",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Remove Duplicates": {
+      "main": [
+        [
+          {
+            "node": "Aggregate1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate": {
+      "main": [
+        [
+          {
+            "node": "Code4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Aggregate1": {
+      "main": [
+        [
+          {
+            "node": "Code3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code1": {
+      "main": [
+        [
+          {
+            "node": "Code",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields2": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Code3": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 3
+          }
+        ]
+      ]
+    },
+    "Code4": {
+      "main": [
+        [
+          {
+            "node": "Merge",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Edit Fields1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Google Sheets3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Edit Fields1": {
+      "main": [
+        [
+          {
+            "node": "Split Out1",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Basic LLM Chain",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Edit Fields2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Sheets3": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "f9800b9d-ff90-4fb9-b33e-ecc2cb5c7bd4",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "813452afcbfb0b8400f62e70316975ce1f9093fd797cf772b941bbc049247f99"
+  },
+  "id": "tBIq1jiaRl2lCLxw",
+  "tags": [
+    {
+      "createdAt": "2025-02-07T14:41:19.902Z",
+      "updatedAt": "2025-02-07T14:41:19.902Z",
+      "id": "8cCaxKA7JGSfSTNY",
+      "name": "MASK"
+    },
+    {
+      "createdAt": "2025-02-24T12:32:02.569Z",
+      "updatedAt": "2025-02-24T12:32:02.569Z",
+      "id": "2KX16trsWEyCq7lN",
+      "name": "scraper"
+    }
+  ]
+}
